@@ -1,11 +1,14 @@
 uniform float uTime;
 uniform float uDeltaTime;
 uniform sampler2D uBase;
+uniform sampler2D uBase2;
+uniform float uMorphAmount;
 uniform vec3 uMouse;
 uniform float uMouseRadius;
 uniform float uMouseAspect;
 uniform float uSuckAmount;
 uniform float uMouseTrail;
+uniform float uDecayRate;
 
 #include ../includes/simplexNoise4d.glsl
 
@@ -23,10 +26,8 @@ void main()
     float time = uTime * 0.2;
     vec2 uv = gl_FragCoord.xy / resolution.xy;
     vec4 particle = texture(uParticles, uv);
-    vec4 velocity = texture(uVelocity, uv);
-    vec4 base = texture(uBase, uv);
 
-    // Dead
+    // Dead — respawn
     if(particle.a >= 1.0)
     {
         particle.a = mod(particle.a, 1.0);
@@ -44,14 +45,15 @@ void main()
         }
         else
         {
-            particle.xyz = base.xyz;
+            vec3 base1 = texture(uBase, uv).xyz;
+            vec3 base2 = texture(uBase2, uv).xyz;
+            particle.xyz = mix(base1, base2, uMorphAmount);
         }
     }
-
     // Alive
     else
     {
-        // Apply velocity
+        vec4 velocity = texture(uVelocity, uv);
         particle.xyz += velocity.xyz * uDeltaTime;
 
         // Fade out near mouse when sucking
@@ -63,7 +65,7 @@ void main()
         }
 
         // Decay
-        particle.a += uDeltaTime * 0.3;
+        particle.a += uDeltaTime * uDecayRate;
     }
 
     gl_FragColor = particle;

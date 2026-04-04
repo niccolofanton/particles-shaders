@@ -14,6 +14,9 @@ uniform float uFlowFieldFrequency;
 uniform float uFlowFieldStrength;
 uniform float uFlowFieldInfluence;
 uniform sampler2D uBase;
+uniform sampler2D uBase2;
+uniform float uMorphAmount;
+uniform float uMorphStrength;
 
 #include ../includes/simplexNoise4d.glsl
 
@@ -21,7 +24,6 @@ uniform sampler2D uBase;
 float rectDist(vec3 pos, vec3 center, float radius, float aspect)
 {
     vec3 d = abs(pos - center);
-    // Horizontal half-size is stretched by aspect, vertical is compressed
     float dx = d.x / (radius * aspect);
     float dy = d.y / (radius / aspect);
     float dz = d.z / radius;
@@ -34,15 +36,15 @@ void main()
     vec2 uv = gl_FragCoord.xy / resolution.xy;
     vec4 velocity = texture(uVelocity, uv);
     vec4 particle = texture(uParticles, uv);
-    vec4 base = texture(uBase, uv);
 
     // Reset velocity when particle is dead
     if(particle.a >= 1.0)
     {
-        velocity = vec4(0.0);
-        gl_FragColor = velocity;
+        gl_FragColor = vec4(0.0);
         return;
     }
+
+    vec4 base = texture(uBase, uv);
 
     // Flow field force
     float strength = simplexNoise4d(vec4(base.xyz * 0.2, time + 1.0));
@@ -57,15 +59,20 @@ void main()
     flowField = normalize(flowField);
     velocity.xyz += flowField * strength * uFlowFieldStrength * uDeltaTime * (1.0 - uSuckAmount);
 
-    // Mouse wind force (circular)
-    float mouseSpeed = length(uMouseVelocity);
-    if(uSuckAmount < 0.1 && mouseSpeed > 0.1)
+    // Mouse wind force — localized around cursor
+    vec3 mouseVel = uMouseVelocity;
+    float mouseSpeedSq = dot(mouseVel, mouseVel);
+    if(uSuckAmount < 0.1 && mouseSpeedSq > 0.01)
     {
-        float dist = length(particle.xyz - uMouse);
-        if(dist < uMouseRadius)
+        float windRadius = uMouseRadius * 0.3;
+        vec3 diff = particle.xyz - uMouse;
+        float distSq = dot(diff, diff);
+        float windRadiusSq = windRadius * windRadius;
+        if(distSq < windRadiusSq)
         {
-            float proximity = smoothstep(uMouseRadius, 0.0, dist);
-            velocity.xyz += uMouseVelocity * proximity * uWindStrength * uDeltaTime;
+            float dist = sqrt(distSq);
+            float proximity = smoothstep(windRadius, 0.0, dist);
+            velocity.xyz += mouseVel * proximity * uWindStrength * uDeltaTime;
         }
     }
 
@@ -80,6 +87,16 @@ void main()
             float proximity = smoothstep(1.0, 0.0, rd);
             velocity.xyz += suckDir * proximity * uSuckAmount * uSuckStrength * uDeltaTime;
         }
+    }
+
+    // Morph attraction — pull particles toward current morph target
+    if(uMorphStrength > 0.0)
+    {
+        vec3 base1 = texture(uBase, uv).xyz;
+        vec3 base2 = texture(uBase2, uv).xyz;
+        vec3 morphTarget = mix(base1, base2, uMorphAmount);
+        vec3 toTarget = morphTarget - particle.xyz;
+        velocity.xyz += toTarget * uMorphStrength * uDeltaTime;
     }
 
     // Turbulence
