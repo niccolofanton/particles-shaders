@@ -73,6 +73,7 @@ export const initParticles = (scene, compute, particleCount, plyColorData) => {
             uDofAperture: new THREE.Uniform(params.dofEnabled ? params.dofAperture : 0.0),
             uDofMaxBlur: new THREE.Uniform(params.dofEnabled ? params.dofMaxBlur : 0.0),
             uSaturation: new THREE.Uniform(params.saturation !== undefined ? params.saturation : 1.0),
+            uGlobalFade: new THREE.Uniform(1.0),
             uMouseWorld: new THREE.Uniform(new THREE.Vector3(9999, 9999, 9999)),
             uRevealRadius: new THREE.Uniform(params.revealEnabled ? params.revealRadius : 0.0),
             uRevealSoftness: new THREE.Uniform(params.revealSoftness),

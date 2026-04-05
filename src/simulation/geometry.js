@@ -97,9 +97,36 @@ export const createShapeGeometry = (shape, params) => {
     }
 }
 
-export async function parsePLY(url) {
+const plyCache = new Map()
+
+export async function parsePLY(url, onProgress) {
+    if (plyCache.has(url)) return plyCache.get(url)
+
     const response = await fetch(url)
-    const buffer = await response.arrayBuffer()
+    const contentLength = parseInt(response.headers.get('content-length') || '0')
+    let buffer
+
+    if (contentLength && onProgress && response.body) {
+        const reader = response.body.getReader()
+        const chunks = []
+        let received = 0
+        while (true) {
+            const { done, value } = await reader.read()
+            if (done) break
+            chunks.push(value)
+            received += value.length
+            onProgress(received, contentLength)
+        }
+        const merged = new Uint8Array(received)
+        let offset = 0
+        for (const chunk of chunks) {
+            merged.set(chunk, offset)
+            offset += chunk.length
+        }
+        buffer = merged.buffer
+    } else {
+        buffer = await response.arrayBuffer()
+    }
     const bytes = new Uint8Array(buffer)
 
     let headerEnd = 0
@@ -163,5 +190,7 @@ export async function parsePLY(url) {
         opacities[i] = 1.0 / (1.0 + Math.exp(-rawOpacity))
     }
 
-    return { positions, colors, opacities, vertexCount }
+    const result = { positions, colors, opacities, vertexCount }
+    plyCache.set(url, result)
+    return result
 }

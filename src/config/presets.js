@@ -1,7 +1,7 @@
 import { PRESETS_KEY } from './defaults.js'
 
 export const builtinPresets = {
-    'White Dust': {
+    'Dust': {
         shape: 'sphere', shapeText: 'DEEP', shapeScale: 1.1,
         morphEnabled: false, morphTarget: 'text', morphSpeed: 0.5, morphStrength: 5,
         particleSize: 0.033, particleShape: 0, shapeSoftness: 0.7,
@@ -19,7 +19,7 @@ export const builtinPresets = {
         dofEnabled: true, dofFocus: 15, dofAperture: 0.215, dofMaxBlur: 2,
         toneMapping: 4, exposure: 1,
     },
-    'Bioluminescenza': {
+    'Abyss': {
         shape: 'sphere', shapeText: 'DEEP', shapeScale: 1.0,
         morphEnabled: false,
         particleSize: 0.033, particleColor: '#00ffcc', colorShift: '#0044ff', backgroundColor: '#010a0f',
@@ -35,13 +35,13 @@ export const builtinPresets = {
         trailEnabled: true, trailAmount: 40, trailResolutionScale: 0.75, trailBlurAmount: 0.4, trailBrightPersist: 0.5, trailBlendMode: 0,
         toneMapping: 4, exposure: 1.0,
     },
-    'Battito': {
+    'Pulse': {
         shape: 'heart', shapeText: '', shapeScale: 1.0,
         morphEnabled: false,
         particleSize: 0.06, particleColor: '#ff1144', colorShift: '#ff6688', backgroundColor: '#0a0004',
         opacityVariance: 0.5, colorVariance: 0.4,
         flowInfluence: 0.4, flowStrength: 1.5, flowFrequency: 0.4,
-        mouseRadius: 6, mouseAspect: 2.0, suckStrength: 12, windStrength: 5, mouseTrail: 0.3,
+        mouseRadius: 6, mouseAspect: 2.0, suckStrength: 12, windStrength: 5, mouseTrail: 0,
         particleCount: 25000, respawnRate: 0.2,
         damping: 1.8, turbulenceStrength: 2.5, turbulenceFrequency: 1.2,
         enableZoom: true, enablePan: true, enableRotate: true,
@@ -50,13 +50,13 @@ export const builtinPresets = {
         trailEnabled: true, trailAmount: 35, trailResolutionScale: 0.75, trailBlurAmount: 0.5, trailBrightPersist: 0.5, trailBlendMode: 0,
         toneMapping: 4, exposure: 1.0,
     },
-    'Molecola': {
+    'Helix': {
         shape: 'spiral', shapeText: '', shapeScale: 1.2,
         morphEnabled: false,
         particleSize: 0.035, particleColor: '#22ccff', colorShift: '#ff44aa', backgroundColor: '#020210',
         opacityVariance: 0.3, colorVariance: 0.9,
         flowInfluence: 0.6, flowStrength: 2.5, flowFrequency: 0.6,
-        mouseRadius: 5, mouseAspect: 1.0, suckStrength: 20, windStrength: 10, mouseTrail: 0.5,
+        mouseRadius: 5, mouseAspect: 1.0, suckStrength: 20, windStrength: 10, mouseTrail: 0,
         particleCount: 35000, respawnRate: 0.25,
         damping: 1.5, turbulenceStrength: 3.0, turbulenceFrequency: 2.0,
         enableZoom: true, enablePan: true, enableRotate: true,
@@ -65,13 +65,13 @@ export const builtinPresets = {
         trailEnabled: true, trailAmount: 45, trailResolutionScale: 0.75, trailBlurAmount: 0.35, trailBrightPersist: 0.4, trailBlendMode: 0,
         toneMapping: 4, exposure: 1.0,
     },
-    'Cosmo': {
+    'Nova': {
         shape: 'torusknot', shapeText: '', shapeScale: 0.9,
         morphEnabled: false,
         particleSize: 0.03, particleColor: '#ffcc44', colorShift: '#ff4400', backgroundColor: '#000000',
         opacityVariance: 0.2, colorVariance: 0.8,
         flowInfluence: 0.9, flowStrength: 6, flowFrequency: 0.5,
-        mouseRadius: 10, mouseAspect: 1.0, suckStrength: 25, windStrength: 14, mouseTrail: 0.6,
+        mouseRadius: 10, mouseAspect: 1.0, suckStrength: 25, windStrength: 14, mouseTrail: 0,
         particleCount: 45000, respawnRate: 0.4,
         damping: 0.9, turbulenceStrength: 5.5, turbulenceFrequency: 2.5,
         enableZoom: true, enablePan: true, enableRotate: true,
@@ -80,13 +80,13 @@ export const builtinPresets = {
         trailEnabled: true, trailAmount: 30, trailResolutionScale: 0.65, trailBlurAmount: 0.25, trailBrightPersist: 0.35, trailBlendMode: 0,
         toneMapping: 4, exposure: 0.95,
     },
-    'Metamorfosi': {
+    'Morph': {
         shape: 'text', shapeText: 'LOVE', shapeScale: 1.0,
         morphEnabled: true, morphTarget: 'heart', morphSpeed: 0.3, morphStrength: 8.0,
         particleSize: 0.045, particleColor: '#ff3366', colorShift: '#ffaacc', backgroundColor: '#060008',
         opacityVariance: 0.4, colorVariance: 0.6,
         flowInfluence: 0.3, flowStrength: 0.5, flowFrequency: 0.3,
-        mouseRadius: 6, mouseAspect: 2.0, suckStrength: 10, windStrength: 6, mouseTrail: 0.2,
+        mouseRadius: 6, mouseAspect: 2.0, suckStrength: 10, windStrength: 6, mouseTrail: 0,
         particleCount: 30000, respawnRate: 0.25,
         damping: 2.5, turbulenceStrength: 1.0, turbulenceFrequency: 0.8,
         enableZoom: true, enablePan: true, enableRotate: true,
@@ -94,21 +94,6 @@ export const builtinPresets = {
         bloomEnabled: true, bloomStrength: 0.55, bloomRadius: 0.3, bloomThreshold: 0.35,
         trailEnabled: true, trailAmount: 30, trailResolutionScale: 0.75, trailBlurAmount: 0.3, trailBrightPersist: 0.4, trailBlendMode: 0,
         toneMapping: 4, exposure: 1.0,
-    },
-    'Fantasma': {
-        shape: 'text', shapeText: 'BOO', shapeScale: 1.0,
-        morphEnabled: false,
-        particleSize: 0.1, particleColor: '#ffffff', colorShift: '#8866cc', backgroundColor: '#0a0a12',
-        opacityVariance: 0.9, colorVariance: 0.3,
-        flowInfluence: 0.7, flowStrength: 0.8, flowFrequency: 0.15,
-        mouseRadius: 10, mouseAspect: 5.0, suckStrength: 4, windStrength: 2, mouseTrail: 0,
-        particleCount: 15000, respawnRate: 0.08,
-        damping: 0.5, turbulenceStrength: 1.0, turbulenceFrequency: 0.4,
-        enableZoom: true, enablePan: true, enableRotate: true,
-        autoRotate: true, autoRotateSpeed: 0.3,
-        bloomEnabled: true, bloomStrength: 0.5, bloomRadius: 0.4, bloomThreshold: 0.35,
-        trailEnabled: true, trailAmount: 65, trailResolutionScale: 0.75, trailBlurAmount: 0.7, trailBrightPersist: 0.7, trailBlendMode: 0,
-        toneMapping: 4, exposure: 1.1,
     },
     'Van Gogh': {
         shape: 'ply', plyFile: 'vangogh.ply', shapeScale: 1.5,
@@ -118,7 +103,7 @@ export const builtinPresets = {
         opacityVariance: 0.98, colorVariance: 0, sizeVariance: 1.85,
         flashIntensity: 2.9, dimIntensity: 4.24, saturation: 3,
         flowInfluence: 0.38, flowStrength: 8.152, flowFrequency: 2.174,
-        mouseRadius: 8, mouseAspect: 2, suckStrength: 15, windStrength: 5, mouseTrail: 0.1,
+        mouseRadius: 8, mouseAspect: 2, suckStrength: 15, windStrength: 5, mouseTrail: 0,
         particleCount: 511000, respawnRate: 0.59,
         damping: 1.6, turbulenceStrength: 1.3, turbulenceFrequency: 0.4,
         enableZoom: true, enablePan: true, enableRotate: true,
@@ -137,7 +122,7 @@ export const builtinPresets = {
         opacityVariance: 0.3, colorVariance: 0.15, sizeVariance: 0.8,
         flashIntensity: 1.5, dimIntensity: 0.3,
         flowInfluence: 0.15, flowStrength: 0.4, flowFrequency: 0.3,
-        mouseRadius: 8, mouseAspect: 2, suckStrength: 15, windStrength: 5, mouseTrail: 0.1,
+        mouseRadius: 8, mouseAspect: 2, suckStrength: 15, windStrength: 5, mouseTrail: 0,
         particleCount: 533000, respawnRate: 0.07,
         damping: 2.5, turbulenceStrength: 0.6, turbulenceFrequency: 0.8,
         enableZoom: true, enablePan: true, enableRotate: true,

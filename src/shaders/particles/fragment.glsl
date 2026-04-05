@@ -8,6 +8,7 @@ uniform float uDimIntensity;
 uniform int uParticleShape;
 uniform float uShapeSoftness;
 uniform float uSaturation;
+uniform float uGlobalFade;
 uniform vec3 uMouseWorld;
 uniform float uRevealRadius;
 uniform float uRevealSoftness;
@@ -100,6 +101,10 @@ void main()
         float reveal = 1.0 - smoothstep(uRevealRadius * (1.0 - uRevealSoftness), uRevealRadius, mouseDist);
         alpha *= reveal;
     }
+
+    // Per-particle staggered fade — wide spread for visible wave effect
+    float fadeThr = uGlobalFade * 2.0 - vRandom;
+    alpha *= smoothstep(0.0, 0.3, fadeThr);
 
     gl_FragColor = vec4(color, alpha);
 }

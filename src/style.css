@@ -9,6 +9,7 @@ html, body {
     -webkit-tap-highlight-color: transparent;
     touch-action: none;
     overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
 }
 
 .viewport {
@@ -18,17 +19,405 @@ html, body {
     outline: none;
 }
 
-/* Tweakpane scrollable */
+/* ========== Tweakpane (debug mode) ========== */
 .tp-dfwv {
     max-height: 100vh;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(255,255,255,0.2) transparent;
 }
-.tp-dfwv::-webkit-scrollbar {
-    width: 4px;
+.tp-dfwv::-webkit-scrollbar { width: 4px; }
+.tp-dfwv::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+/* ========== Brand left column ========== */
+.brand-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
-.tp-dfwv::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.2);
-    border-radius: 2px;
+.brand-author {
+    font-size: 9px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    transition: color 0.4s ease;
+}
+.brand-author:hover {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* ========== Bottom vignette ========== */
+.bottom-vignette {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 140px;
+    background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+    z-index: 99;
+    pointer-events: none;
+}
+
+/* ========== Bottom UI container ========== */
+.bottom-ui {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    opacity: 0;
+    animation: bottomFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+    max-width: calc(100vw - 48px);
+}
+
+/* ========== Header row ========== */
+.bottom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6px;
+}
+
+.brand-main {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* ========== Auto-rotate toggle ========== */
+.rotate-toggle {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rotate-toggle:hover {
+    color: rgba(255, 255, 255, 0.5);
+}
+.rotate-toggle.active {
+    color: rgba(255, 255, 255, 0.6);
+}
+.rotate-toggle svg {
+    width: 15px;
+    height: 15px;
+    will-change: transform;
+}
+
+/* Tooltip */
+.rotate-toggle::after {
+    content: 'Auto-rotate';
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+.rotate-toggle:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ========== Preset bar ========== */
+.preset-bar-wrapper {
+    position: relative;
+}
+.preset-bar-wrapper::before,
+.preset-bar-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.preset-bar-wrapper::before {
+    left: 0;
+    border-radius: 28px 0 0 28px;
+    background: linear-gradient(to right, rgba(0,0,0,0.7), transparent);
+}
+.preset-bar-wrapper::after {
+    right: 0;
+    border-radius: 0 28px 28px 0;
+    background: linear-gradient(to left, rgba(0,0,0,0.7), transparent);
+}
+.preset-bar-wrapper.fade-left::before { opacity: 1; }
+.preset-bar-wrapper.fade-right::after { opacity: 1; }
+
+.preset-bar {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(40px) saturate(1.2);
+    -webkit-backdrop-filter: blur(40px) saturate(1.2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2),
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.04);
+}
+.preset-bar::-webkit-scrollbar { display: none; }
+
+.preset-pill {
+    flex-shrink: 0;
+    position: relative;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 24px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    will-change: transform, opacity;
+}
+
+/* Sliding active indicator */
+.preset-indicator {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    will-change: transform, width;
+}
+
+/* ========== Info button ========== */
+.info-btn {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    font-size: 15px;
+    font-weight: 400;
+    font-style: italic;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    line-height: 1;
+}
+.info-btn:hover {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Tooltip */
+.info-btn::after {
+    content: 'Info';
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    font-weight: 400;
+    font-style: normal;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+.info-btn:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ========== Info popup ========== */
+.info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    pointer-events: none;
+}
+.info-overlay.visible {
+    visibility: visible;
+    pointer-events: auto;
+}
+.info-overlay-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.info-overlay.visible .info-overlay-bg {
+    opacity: 1;
+}
+.info-popup {
+    position: relative;
+    max-width: 420px;
+    width: calc(100vw - 48px);
+    padding: 28px 28px 24px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.info-overlay.visible .info-popup {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.info-popup h2 {
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.25);
+    margin-bottom: 16px;
+}
+.info-popup p {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 14px;
+}
+.info-popup p:last-child {
+    margin-bottom: 0;
+}
+.info-popup strong {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+}
+.info-popup .info-section {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.info-popup .info-section h3 {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 10px;
+}
+.info-popup .info-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.info-popup .info-key {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+    min-width: 80px;
+}
+.info-popup .info-val {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.35);
+}
+
+/* ========== Loader ========== */
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+.loader-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+.loader-label {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+}
+.loader-track {
+    width: 160px;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+.loader-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: width 0.15s linear;
+}
+.loader-size {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.15);
+}
+
+/* ========== Animations ========== */
+@keyframes bottomFadeUp {
+    to {
+        opacity: 1;
+    }
 }
