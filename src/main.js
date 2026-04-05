@@ -1,13 +1,13 @@
 import gsap from 'gsap'
 import * as THREE from 'three'
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js'
-import { viewport } from './core/viewport.js'
+import { viewport, isMobile } from './core/viewport.js'
 import { defaultParams } from './config/defaults.js'
 import { params, saveParams } from './config/persistence.js'
 import { createCamera } from './core/camera.js'
 import { createRenderer } from './core/renderer.js'
 import { initInput, updateInput, mouseWorld, smoothedMouseVelocity, suckAmount } from './core/input.js'
-import { loadFont, createShapeGeometry, parsePLY } from './simulation/geometry.js'
+import { loadFont, createShapeGeometry, parsePLY, parseImage } from './simulation/geometry.js'
 import { initCompute } from './simulation/compute.js'
 import { initParticles, colorFromHex } from './rendering/particles.js'
 import { initTrail } from './rendering/trail.js'
@@ -114,7 +114,8 @@ const buildScene = async () => {
         }
         const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2
         const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ)
-        const scale = (8.0 * params.shapeScale) / extent
+        const mobileScale = isMobile ? 0.6 : 1.0
+        const scale = (8.0 * params.shapeScale * mobileScale) / extent
         const depthScale = 2.0
 
         const splatCount = validIndices.length
@@ -217,6 +218,21 @@ const buildScene = async () => {
             plyColorData[i * 3 + 0] = plyData.colors[srcIdx * 3 + 0]
             plyColorData[i * 3 + 1] = plyData.colors[srcIdx * 3 + 1]
             plyColorData[i * 3 + 2] = plyData.colors[srcIdx * 3 + 2]
+        }
+    } else if (params.shape === 'image' && params.imageFile) {
+        const imgData = await parseImage(params.imageFile)
+
+        const scale = 8.0 * params.shapeScale
+
+        plyColorData = new Float32Array(particleCount * 3)
+        for (let i = 0; i < particleCount; i++) {
+            const srcIdx = Math.floor(Math.random() * imgData.vertexCount)
+            sampledPositions[i * 3 + 0] = imgData.positions[srcIdx * 3 + 0] * scale
+            sampledPositions[i * 3 + 1] = imgData.positions[srcIdx * 3 + 1] * scale
+            sampledPositions[i * 3 + 2] = (Math.random() - 0.5) * 0.2 * scale
+            plyColorData[i * 3 + 0] = imgData.colors[srcIdx * 3 + 0]
+            plyColorData[i * 3 + 1] = imgData.colors[srcIdx * 3 + 1]
+            plyColorData[i * 3 + 2] = imgData.colors[srcIdx * 3 + 2]
         }
     } else {
         const sourceGeometry = createShapeGeometry(params.shape, params)
@@ -323,6 +339,9 @@ window._applyPresetParams = () => {
     controls.enablePan = params.enablePan
     controls.autoRotate = params.autoRotate
     controls.autoRotateSpeed = params.autoRotateSpeed
+    camera.position.set(0, 0, 18)
+    controls.target.set(0, 0, 0)
+    controls.update()
     bloomPass.strength = params.bloomStrength
     bloomPass.radius = params.bloomRadius
     bloomPass.threshold = params.bloomThreshold

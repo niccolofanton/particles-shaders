@@ -194,3 +194,65 @@ export async function parsePLY(url, onProgress) {
     plyCache.set(url, result)
     return result
 }
+
+const imageCache = new Map()
+
+export async function parseImage(url) {
+    if (imageCache.has(url)) return imageCache.get(url)
+
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    await new Promise((resolve, reject) => {
+        img.onload = resolve
+        img.onerror = reject
+        img.src = url
+    })
+
+    const canvas = document.createElement('canvas')
+    canvas.width = img.width
+    canvas.height = img.height
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    const imageData = ctx.getImageData(0, 0, img.width, img.height)
+    const pixels = imageData.data
+
+    // Collect non-black pixels
+    const validPixels = []
+    for (let y = 0; y < img.height; y++) {
+        for (let x = 0; x < img.width; x++) {
+            const i = (y * img.width + x) * 4
+            const r = pixels[i] / 255
+            const g = pixels[i + 1] / 255
+            const b = pixels[i + 2] / 255
+            const a = pixels[i + 3] / 255
+            const lum = r * 0.299 + g * 0.587 + b * 0.114
+            if (lum > 0.03 && a > 0.5) {
+                validPixels.push({ x, y, r, g, b, lum })
+            }
+        }
+    }
+
+    const vertexCount = validPixels.length
+    const positions = new Float32Array(vertexCount * 3)
+    const colors = new Float32Array(vertexCount * 3)
+    const opacities = new Float32Array(vertexCount)
+
+    const aspect = img.width / img.height
+    const scaleX = aspect >= 1 ? 1 : aspect
+    const scaleY = aspect >= 1 ? 1 / aspect : 1
+
+    for (let i = 0; i < vertexCount; i++) {
+        const p = validPixels[i]
+        positions[i * 3 + 0] = ((p.x / img.width) - 0.5) * scaleX
+        positions[i * 3 + 1] = -((p.y / img.height) - 0.5) * scaleY
+        positions[i * 3 + 2] = 0
+        colors[i * 3 + 0] = p.r
+        colors[i * 3 + 1] = p.g
+        colors[i * 3 + 2] = p.b
+        opacities[i] = Math.min(1.0, p.lum * 2.0 + 0.3)
+    }
+
+    const result = { positions, colors, opacities, vertexCount }
+    imageCache.set(url, result)
+    return result
+}

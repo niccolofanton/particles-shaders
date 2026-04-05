@@ -162,6 +162,36 @@ export const createOverlay = () => {
         }
     })
 
+    // --- Orbit hint ---
+    const hint = document.createElement('div')
+    hint.className = 'orbit-hint'
+    hint.innerHTML = `
+        <svg class="orbit-hint-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+            <circle cx="20" cy="20" r="14" stroke-dasharray="4 3" opacity="0.5"/>
+            <path d="M20 16v8m-4-4h8"/>
+        </svg>
+        <span>drag and zoom me</span>
+    `
+    document.body.appendChild(hint)
+
+    const dismissHint = () => {
+        gsap.to(hint, { opacity: 0, duration: 0.6, ease: 'power2.out', onComplete: () => hint.remove() })
+        canvas.removeEventListener('pointerdown', dismissHint)
+        canvas.removeEventListener('wheel', dismissHint)
+    }
+    const canvas = document.querySelector('canvas.viewport')
+    canvas.addEventListener('pointerdown', dismissHint, { once: true })
+    canvas.addEventListener('wheel', dismissHint, { once: true })
+
+    // Auto-dismiss after 5s
+    setTimeout(() => { if (hint.parentNode) dismissHint() }, 5000)
+
+    // Show hint after particles fade in
+    gsap.fromTo(hint,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: 2.5 }
+    )
+
     // Initial fade in
     window._animateFade(1.0)
 }
@@ -183,7 +213,7 @@ const positionIndicator = (indicator, pill, bar, animate = true) => {
 }
 
 const detectCurrentPreset = () => {
-    const keys = ['shape', 'plyFile', 'particleCount', 'shapeText', 'shapeScale', 'particleColor', 'backgroundColor']
+    const keys = ['shape', 'plyFile', 'imageFile', 'particleCount', 'shapeText', 'shapeScale', 'particleColor', 'backgroundColor']
     for (const [name, preset] of Object.entries(builtinPresets)) {
         const match = keys.every(k => preset[k] === undefined || preset[k] === params[k])
         if (match) return name
@@ -230,6 +260,7 @@ const switchPreset = async (name, bar, rotateToggle, pills, indicator) => {
             || (preset.shapeScale && preset.shapeScale !== params.shapeScale)
             || (preset.morphTarget && preset.morphTarget !== params.morphTarget)
             || (preset.plyFile && preset.plyFile !== params.plyFile)
+            || (preset.imageFile && preset.imageFile !== params.imageFile)
 
         // Fast fade out
         await window._animateFade(0.0, 'out')
