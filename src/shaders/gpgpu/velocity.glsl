@@ -46,19 +46,14 @@ void main()
 
     vec4 base = texture(uBase, uv);
 
-    // Flow field force (4 noise calls — skip when strength is zero)
+    // Flow field force (2 noise calls — combined axes from single noise derivatives)
     if(uFlowFieldStrength > 0.001)
     {
-        float strength = simplexNoise4d(vec4(base.xyz * 0.2, time + 1.0));
         float influence = (uFlowFieldInfluence - 0.5) * (-2.0);
-        strength = smoothstep(influence, 1.0, strength);
-
-        vec3 flowField = vec3(
-            simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 0.0, time)),
-            simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 1.0, time)),
-            simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 2.0, time))
-        );
-        flowField = normalize(flowField);
+        float n1 = simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency, time));
+        float n2 = simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 7.0, time));
+        vec3 flowField = normalize(vec3(n1, n2, n1 * n2));
+        float strength = smoothstep(influence, 1.0, n1);
         velocity.xyz += flowField * strength * uFlowFieldStrength * uDeltaTime;
     }
 
@@ -102,14 +97,12 @@ void main()
         velocity.xyz += toTarget * uMorphStrength * uDeltaTime;
     }
 
-    // Turbulence (3 noise calls — skip when strength is zero)
+    // Turbulence (2 noise calls — derive third axis)
     if(uTurbulenceStrength > 0.001)
     {
-        vec3 turbulence = vec3(
-            simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 10.0)),
-            simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 20.0)),
-            simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 30.0))
-        );
+        float t1 = simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 10.0));
+        float t2 = simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 20.0));
+        vec3 turbulence = vec3(t1, t2, t1 - t2);
         velocity.xyz += turbulence * uTurbulenceStrength * uDeltaTime;
     }
 

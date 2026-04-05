@@ -241,10 +241,12 @@ const frame = () => {
     bloomPass.enabled = params.bloomEnabled
 
     if (params.trailEnabled) {
-        renderTrail(renderer, composer)
-    } else {
+        renderTrail(renderer, composer, params.bloomEnabled)
+    } else if (params.bloomEnabled) {
         composer.renderToScreen = true
         composer.render()
+    } else {
+        renderer.render(scene, camera)
     }
 
     fpsGraph.end()

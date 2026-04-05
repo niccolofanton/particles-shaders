@@ -78,27 +78,20 @@ void main()
     float gray = dot(color, vec3(0.299, 0.587, 0.114));
     color = mix(vec3(gray), color, uSaturation);
 
-    // 6 independent random seeds — use vRandom2 (pure Math.random from aSize attribute)
-    // so flash/dim are fully decorrelated from color (which uses vRandom)
+    // 3 hash seeds — derive the rest to cut ALU ops
     float r1 = hash(vRandom2 * 127.1 + 1.0);
     float r2 = hash(vRandom2 * 269.5 + 2.0);
-    float r3 = hash(vRandom2 * 419.7 + 3.0);
-    float r4 = hash(vRandom * 631.2 + vRandom2 * 4.0);
-    float r5 = hash(vRandom2 * 853.9 + 5.0);
-    float r6 = hash(vRandom * 971.3 + vRandom2 * 6.0);
+    float r3 = hash(vRandom * 631.2 + vRandom2 * 3.0);
 
-    // Flash: wide speed range, fully decorrelated phase and secondary oscillator
+    // Flash: single sin product, decorrelated phase
     float flashSpeed = 0.1 + r1 * 4.9;
-    float flashOffset = r2 * 6.2831;
-    float flashWave = sin(flashOffset + uTime * flashSpeed) * sin(r3 * 6.2831 + uTime * flashSpeed * (0.13 + r4 * 0.5));
-    float flash = smoothstep(0.82, 1.0, flashWave);
+    float flashPhase = r2 * 6.2831 + uTime * flashSpeed;
+    float flash = smoothstep(0.82, 1.0, sin(flashPhase) * sin(flashPhase * 0.37 + r3 * 6.2831));
     color += color * flash * uFlashIntensity;
 
-    // Dim: particle fades to invisible randomly, then comes back
-    float dimSpeed = 0.08 + r5 * 2.0;
-    float dimOffset = r6 * 6.2831;
-    float dimWave = sin(dimOffset + uTime * dimSpeed) * sin(r4 * 6.2831 + uTime * dimSpeed * (0.17 + r1 * 0.6));
-    float dim = smoothstep(0.7, 1.0, dimWave);
+    // Dim: reuse r3 for speed, r1 for offset
+    float dimPhase = r1 * 6.2831 + uTime * (0.08 + r3 * 2.0);
+    float dim = smoothstep(0.7, 1.0, sin(dimPhase) * sin(dimPhase * 0.43 + r2 * 6.2831));
     alpha *= mix(1.0, 0.0, dim * min(uDimIntensity, 1.0));
 
     // Mouse reveal — particles only visible near the mouse

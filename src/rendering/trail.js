@@ -142,11 +142,29 @@ export const initTrail = () => {
         feedbackMaterial.uniforms.texelSize.value.set(1.0 / tw, 1.0 / th)
     })
 
-    const renderTrail = (renderer, composer) => {
-        composer.renderToScreen = false
-        composer.render()
+    // Scratch render target for direct scene render (no bloom path)
+    let directRT = new THREE.WebGLRenderTarget(rtWidth, rtHeight, rtOptions)
 
-        feedbackMaterial.uniforms.currentFrame.value = composer.readBuffer.texture
+    onResize((vp) => {
+        const tw = Math.floor(vp.width * vp.pixelRatio)
+        const th = Math.floor(vp.height * vp.pixelRatio)
+        directRT.setSize(tw, th)
+    })
+
+    const renderTrail = (renderer, composer, useBloom) => {
+        let currentFrameTexture
+
+        if (useBloom) {
+            composer.renderToScreen = false
+            composer.render()
+            currentFrameTexture = composer.readBuffer.texture
+        } else {
+            renderer.setRenderTarget(directRT)
+            renderer.render(composer.passes[0].scene, composer.passes[0].camera)
+            currentFrameTexture = directRT.texture
+        }
+
+        feedbackMaterial.uniforms.currentFrame.value = currentFrameTexture
         feedbackMaterial.uniforms.previousFrame.value = renderTargetB.texture
 
         renderer.setRenderTarget(renderTargetA)
@@ -156,7 +174,7 @@ export const initTrail = () => {
         renderTargetA = renderTargetB
         renderTargetB = temp
 
-        outputMaterial.uniforms.currentFrame.value = composer.readBuffer.texture
+        outputMaterial.uniforms.currentFrame.value = currentFrameTexture
         outputMaterial.uniforms.previousFrame.value = renderTargetB.texture
         renderer.setRenderTarget(null)
         renderer.render(outputScene, outputCamera)

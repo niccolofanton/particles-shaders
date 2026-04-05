@@ -61,5 +61,5 @@ void main()
     float viewDepth = -viewPosition.z;
     float dofDist = abs(viewDepth - uDofFocus);
     vDofBlur = clamp(dofDist * uDofAperture, 0.0, uDofMaxBlur);
-    gl_PointSize *= (1.0 + vDofBlur * 2.0);
+    gl_PointSize *= (1.0 + vDofBlur * 0.8);
 }

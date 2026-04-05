@@ -57,14 +57,16 @@ void main()
         particle.xyz += velocity.xyz * uDeltaTime;
 
         // Decay — particles near cursor despawn faster when sucking
-        float decayMul = 1.0;
+        float decay = uDecayRate;
         if(uSuckAmount > 0.01) {
             float mouseDist = length(particle.xy - uMouse.xy);
             float fadeRadius = uMouseRadius * 0.6;
             float proximity = 1.0 - smoothstep(0.0, fadeRadius, mouseDist);
-            decayMul = mix(1.0, 5.0, proximity * uSuckAmount);
+            // Use absolute minimum rate so it works even with low respawnRate
+            float suckDecay = max(uDecayRate * 5.0, 3.0);
+            decay = mix(decay, suckDecay, proximity * uSuckAmount);
         }
-        particle.a += uDeltaTime * uDecayRate * decayMul;
+        particle.a += uDeltaTime * decay;
     }
 
     gl_FragColor = particle;
