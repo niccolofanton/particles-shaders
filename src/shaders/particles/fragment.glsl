@@ -56,8 +56,8 @@ void main()
     // DOF opacity falloff — out-of-focus particles fade
     alpha *= mix(1.0, 0.3, smoothstep(0.0, 1.0, vDofBlur));
 
-    // Opacity variance per particle based on lifetime and random seed
-    float opacityNoise = sin(vRandom * 6.2831 + uTime * (0.5 + vRandom * 1.5)) * 0.5 + 0.5;
+    // Opacity variance — very slow breathing per particle
+    float opacityNoise = sin(vRandom * 6.2831 + uTime * (0.04 + vRandom * 0.12)) * 0.5 + 0.5;
     alpha *= mix(1.0, opacityNoise, uOpacityVariance);
 
     // Fade in/out with lifetime
@@ -79,20 +79,26 @@ void main()
     float gray = dot(color, vec3(0.299, 0.587, 0.114));
     color = mix(vec3(gray), color, uSaturation);
 
-    // 3 hash seeds — derive the rest to cut ALU ops
+    // 6 independent hash seeds for fully decorrelated flash/dim
     float r1 = hash(vRandom2 * 127.1 + 1.0);
     float r2 = hash(vRandom2 * 269.5 + 2.0);
     float r3 = hash(vRandom * 631.2 + vRandom2 * 3.0);
+    float r4 = hash(vRandom * 971.3 + 4.0);
+    float r5 = hash(vRandom2 * 853.9 + vRandom * 5.0);
+    float r6 = hash(vRandom * 317.7 + vRandom2 * 6.0);
 
-    // Flash: slow glow pulse, not flicker
-    float flashSpeed = 0.05 + r1 * 0.8;
+    // Flash: each particle has unique speed + phase + secondary modulator
+    float flashSpeed = 0.02 + r1 * 0.15;
     float flashPhase = r2 * 6.2831 + uTime * flashSpeed;
-    float flash = smoothstep(0.88, 1.0, sin(flashPhase) * sin(flashPhase * 0.23 + r3 * 6.2831));
+    float flashMod = sin(r4 * 6.2831 + uTime * flashSpeed * (0.11 + r3 * 0.4));
+    float flash = smoothstep(0.7, 1.0, sin(flashPhase) * flashMod);
     color += color * flash * uFlashIntensity;
 
-    // Dim: slow breathing, not flicker
-    float dimPhase = r1 * 6.2831 + uTime * (0.03 + r3 * 0.4);
-    float dim = smoothstep(0.85, 1.0, sin(dimPhase) * sin(dimPhase * 0.31 + r2 * 6.2831));
+    // Dim: fully independent speed + phase + secondary modulator
+    float dimSpeed = 0.01 + r5 * 0.08;
+    float dimPhase = r6 * 6.2831 + uTime * dimSpeed;
+    float dimMod = sin(r3 * 6.2831 + uTime * dimSpeed * (0.13 + r1 * 0.5));
+    float dim = smoothstep(0.7, 1.0, sin(dimPhase) * dimMod);
     alpha *= mix(1.0, 0.0, dim * min(uDimIntensity, 1.0));
 
     // Mouse reveal — particles only visible near the mouse

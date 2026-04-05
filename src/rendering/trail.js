@@ -27,6 +27,7 @@ export const initTrail = () => {
             brightPersist: { value: params.trailBrightPersist },
             blendMode: { value: params.trailBlendMode },
             texelSize: { value: new THREE.Vector2(1.0 / rtWidth, 1.0 / rtHeight) },
+            uDeltaTime: { value: 1.0 / 60.0 },
         },
         vertexShader: /*glsl*/`
             varying vec2 vUv;
@@ -43,6 +44,7 @@ export const initTrail = () => {
             uniform float brightPersist;
             uniform int blendMode;
             uniform vec2 texelSize;
+            uniform float uDeltaTime;
             varying vec2 vUv;
 
             vec3 sampleBlurred(sampler2D tex, vec2 uv) {
@@ -66,8 +68,9 @@ export const initTrail = () => {
                 vec3 previous = mix(prevSharp, prevBlurred, blurAmount);
 
                 float lum = dot(previous, vec3(0.2126, 0.7152, 0.0722));
-                float decay = trailAmount + brightPersist * lum;
-                decay = clamp(decay, 0.0, 0.995);
+                float baseDecay = trailAmount + brightPersist * lum;
+                baseDecay = clamp(baseDecay, 0.0, 0.995);
+                float decay = pow(baseDecay, uDeltaTime * 60.0);
 
                 vec3 result;
                 if (blendMode == 0) {
@@ -96,6 +99,7 @@ export const initTrail = () => {
             trailAmount: { value: params.trailAmount / 100 },
             brightPersist: { value: params.trailBrightPersist },
             blendMode: { value: params.trailBlendMode },
+            uDeltaTime: { value: 1.0 / 60.0 },
         },
         vertexShader: /*glsl*/`
             varying vec2 vUv;
@@ -110,13 +114,15 @@ export const initTrail = () => {
             uniform float trailAmount;
             uniform float brightPersist;
             uniform int blendMode;
+            uniform float uDeltaTime;
             varying vec2 vUv;
             void main() {
                 vec3 current = texture2D(currentFrame, vUv).rgb;
                 vec3 previous = texture2D(previousFrame, vUv).rgb;
                 float lum = dot(previous, vec3(0.2126, 0.7152, 0.0722));
-                float decay = trailAmount + brightPersist * lum;
-                decay = clamp(decay, 0.0, 0.995);
+                float baseDecay = trailAmount + brightPersist * lum;
+                baseDecay = clamp(baseDecay, 0.0, 0.995);
+                float decay = pow(baseDecay, uDeltaTime * 60.0);
                 vec3 result;
                 if (blendMode == 0) {
                     result = max(current, previous * decay);

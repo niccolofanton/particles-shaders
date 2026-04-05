@@ -344,7 +344,7 @@ window._applyPresetParams = () => {
     controls.autoRotateSpeed = params.autoRotateSpeed
     camera.position.set(0, 0, 18)
     controls.target.set(0, 0, 0)
-    controls.update()
+    controls.update(deltaTime)
     bloomPass.strength = params.bloomStrength
     bloomPass.radius = params.bloomRadius
     bloomPass.threshold = params.bloomThreshold
@@ -386,7 +386,7 @@ const frame = () => {
     const deltaTime = Math.min(elapsedTime - previousTime, 0.05)
     previousTime = elapsedTime
 
-    controls.update()
+    controls.update(deltaTime)
     updateInput(camera, deltaTime)
 
     // Smooth rotate icon spin
@@ -441,6 +441,8 @@ const frame = () => {
     bloomPass.enabled = params.bloomEnabled
 
     if (params.trailEnabled) {
+        feedbackMaterial.uniforms.uDeltaTime.value = deltaTime
+        outputMaterial.uniforms.uDeltaTime.value = deltaTime
         renderTrail(renderer, composer, params.bloomEnabled)
     } else if (params.bloomEnabled) {
         composer.renderToScreen = true
