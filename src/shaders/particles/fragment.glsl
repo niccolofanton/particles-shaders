@@ -20,7 +20,12 @@ varying vec3 vPerParticleColor;
 varying float vUsePerParticleColor;
 varying vec3 vWorldPosition;
 
-float hash(float n) { return fract(sin(n) * 43758.5453123); }
+float hash(float n) {
+    float p = fract(n * 0.1031);
+    p *= p + 33.33;
+    p *= p + p;
+    return fract(p);
+}
 
 void main()
 {

@@ -26,7 +26,11 @@ void main()
 
     // Varyings — compute first, used below
     vLifetime = particle.a;
-    vRandom = fract(sin(dot(aParticlesUv, vec2(12.9898, 78.233))) * 43758.5453);
+    float dp = dot(aParticlesUv, vec2(12.9898, 78.233));
+    dp = fract(dp * 0.1031);
+    dp *= dp + 33.33;
+    dp *= dp + dp;
+    vRandom = fract(dp);
     vRandom2 = aSize;
 
     // Per-particle color from PLY data
