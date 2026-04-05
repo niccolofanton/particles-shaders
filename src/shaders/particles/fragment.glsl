@@ -7,9 +7,17 @@ uniform float uFlashIntensity;
 uniform float uDimIntensity;
 uniform int uParticleShape;
 uniform float uShapeSoftness;
+uniform float uSaturation;
+uniform vec3 uMouseWorld;
+uniform float uRevealRadius;
+uniform float uRevealSoftness;
 varying float vLifetime;
 varying float vRandom;
 varying float vRandom2;
+varying float vDofBlur;
+varying vec3 vPerParticleColor;
+varying float vUsePerParticleColor;
+varying vec3 vWorldPosition;
 
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 
@@ -39,9 +47,13 @@ void main()
     if(dist > 0.5)
         discard;
 
-    // Soft edge
-    float edgeStart = 0.5 - uShapeSoftness * 0.3;
+    // Soft edge — out-of-focus particles get softer edges
+    float dofSoftness = uShapeSoftness + vDofBlur * 0.5;
+    float edgeStart = 0.5 - dofSoftness * 0.3;
     float alpha = 1.0 - smoothstep(edgeStart, 0.5, dist);
+
+    // DOF opacity falloff — out-of-focus particles fade
+    alpha *= mix(1.0, 0.3, smoothstep(0.0, 1.0, vDofBlur));
 
     // Opacity variance per particle based on lifetime and random seed
     float opacityNoise = sin(vRandom * 6.2831 + uTime * (0.5 + vRandom * 1.5)) * 0.5 + 0.5;
@@ -54,7 +66,17 @@ void main()
 
     // Color shift over time — each particle shifts at its own phase
     float colorPhase = sin(vRandom * 6.2831 + uTime * 0.8 + vLifetime * 3.0) * 0.5 + 0.5;
-    vec3 color = mix(uColor, uColorShift, colorPhase * uColorVariance);
+    vec3 color;
+    if(vUsePerParticleColor > 0.5) {
+        // Per-particle color from PLY — subtle shift toward colorShift
+        color = mix(vPerParticleColor, uColorShift, colorPhase * uColorVariance * 0.15);
+    } else {
+        color = mix(uColor, uColorShift, colorPhase * uColorVariance);
+    }
+
+    // Saturation adjustment
+    float gray = dot(color, vec3(0.299, 0.587, 0.114));
+    color = mix(vec3(gray), color, uSaturation);
 
     // 6 independent random seeds — use vRandom2 (pure Math.random from aSize attribute)
     // so flash/dim are fully decorrelated from color (which uses vRandom)
@@ -78,6 +100,13 @@ void main()
     float dimWave = sin(dimOffset + uTime * dimSpeed) * sin(r4 * 6.2831 + uTime * dimSpeed * (0.17 + r1 * 0.6));
     float dim = smoothstep(0.7, 1.0, dimWave);
     alpha *= mix(1.0, 0.0, dim * min(uDimIntensity, 1.0));
+
+    // Mouse reveal — particles only visible near the mouse
+    if(uRevealRadius > 0.0) {
+        float mouseDist = length(vWorldPosition.xy - uMouseWorld.xy);
+        float reveal = 1.0 - smoothstep(uRevealRadius * (1.0 - uRevealSoftness), uRevealRadius, mouseDist);
+        alpha *= reveal;
+    }
 
     gl_FragColor = vec4(color, alpha);
 }

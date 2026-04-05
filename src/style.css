@@ -1,12 +1,6 @@
-*
-{
-    margin: 0;
-    padding: 0;
-}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-html,
-body
-{
+html, body {
     overflow: hidden;
     background: #000;
     -webkit-user-select: none;
@@ -17,10 +11,24 @@ body
     overscroll-behavior: none;
 }
 
-.webgl
-{
+.viewport {
     position: fixed;
     top: 0;
     left: 0;
     outline: none;
+}
+
+/* Tweakpane scrollable */
+.tp-dfwv {
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.2) transparent;
+}
+.tp-dfwv::-webkit-scrollbar {
+    width: 4px;
+}
+.tp-dfwv::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
 }

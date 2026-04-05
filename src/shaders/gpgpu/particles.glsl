@@ -56,16 +56,15 @@ void main()
         vec4 velocity = texture(uVelocity, uv);
         particle.xyz += velocity.xyz * uDeltaTime;
 
-        // Fade out near mouse when sucking
-        if(uSuckAmount > 0.01)
-        {
-            float rd = rectDist(particle.xyz, uMouse, uMouseRadius, uMouseAspect);
-            float fadezone = smoothstep(0.5, 0.15, rd);
-            particle.a += fadezone * uDeltaTime * 5.0;
+        // Decay — particles near cursor despawn faster when sucking
+        float decayMul = 1.0;
+        if(uSuckAmount > 0.01) {
+            float mouseDist = length(particle.xy - uMouse.xy);
+            float fadeRadius = uMouseRadius * 0.6;
+            float proximity = 1.0 - smoothstep(0.0, fadeRadius, mouseDist);
+            decayMul = mix(1.0, 5.0, proximity * uSuckAmount);
         }
-
-        // Decay
-        particle.a += uDeltaTime * uDecayRate;
+        particle.a += uDeltaTime * uDecayRate * decayMul;
     }
 
     gl_FragColor = particle;

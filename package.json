@@ -1,7 +1,8 @@
 {
-  "name": "threejs-journey-exercise",
+  "name": "gpgpu-flowfield-particles",
+  "description": "GPGPU particle system with flow fields, morphing, and post-processing effects",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

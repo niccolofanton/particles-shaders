@@ -46,18 +46,21 @@ void main()
 
     vec4 base = texture(uBase, uv);
 
-    // Flow field force
-    float strength = simplexNoise4d(vec4(base.xyz * 0.2, time + 1.0));
-    float influence = (uFlowFieldInfluence - 0.5) * (-2.0);
-    strength = smoothstep(influence, 1.0, strength);
+    // Flow field force (4 noise calls — skip when strength is zero)
+    if(uFlowFieldStrength > 0.001)
+    {
+        float strength = simplexNoise4d(vec4(base.xyz * 0.2, time + 1.0));
+        float influence = (uFlowFieldInfluence - 0.5) * (-2.0);
+        strength = smoothstep(influence, 1.0, strength);
 
-    vec3 flowField = vec3(
-        simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 0.0, time)),
-        simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 1.0, time)),
-        simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 2.0, time))
-    );
-    flowField = normalize(flowField);
-    velocity.xyz += flowField * strength * uFlowFieldStrength * uDeltaTime * (1.0 - uSuckAmount);
+        vec3 flowField = vec3(
+            simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 0.0, time)),
+            simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 1.0, time)),
+            simplexNoise4d(vec4(particle.xyz * uFlowFieldFrequency + 2.0, time))
+        );
+        flowField = normalize(flowField);
+        velocity.xyz += flowField * strength * uFlowFieldStrength * uDeltaTime;
+    }
 
     // Mouse wind force — localized around cursor
     vec3 mouseVel = uMouseVelocity;
@@ -99,13 +102,16 @@ void main()
         velocity.xyz += toTarget * uMorphStrength * uDeltaTime;
     }
 
-    // Turbulence
-    vec3 turbulence = vec3(
-        simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 10.0)),
-        simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 20.0)),
-        simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 30.0))
-    );
-    velocity.xyz += turbulence * uTurbulenceStrength * uDeltaTime;
+    // Turbulence (3 noise calls — skip when strength is zero)
+    if(uTurbulenceStrength > 0.001)
+    {
+        vec3 turbulence = vec3(
+            simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 10.0)),
+            simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 20.0)),
+            simplexNoise4d(vec4(particle.xyz * uTurbulenceFrequency, time * 3.0 + 30.0))
+        );
+        velocity.xyz += turbulence * uTurbulenceStrength * uDeltaTime;
+    }
 
     // Damping
     velocity.xyz *= (1.0 - uDamping * uDeltaTime);
