@@ -344,7 +344,7 @@ window._applyPresetParams = () => {
     controls.autoRotateSpeed = params.autoRotateSpeed
     camera.position.set(0, 0, 18)
     controls.target.set(0, 0, 0)
-    controls.update(deltaTime)
+    controls.update()
     bloomPass.strength = params.bloomStrength
     bloomPass.radius = params.bloomRadius
     bloomPass.threshold = params.bloomThreshold
