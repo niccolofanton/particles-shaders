@@ -84,15 +84,15 @@ void main()
     float r2 = hash(vRandom2 * 269.5 + 2.0);
     float r3 = hash(vRandom * 631.2 + vRandom2 * 3.0);
 
-    // Flash: single sin product, decorrelated phase
-    float flashSpeed = 0.1 + r1 * 4.9;
+    // Flash: slow glow pulse, not flicker
+    float flashSpeed = 0.05 + r1 * 0.8;
     float flashPhase = r2 * 6.2831 + uTime * flashSpeed;
-    float flash = smoothstep(0.82, 1.0, sin(flashPhase) * sin(flashPhase * 0.37 + r3 * 6.2831));
+    float flash = smoothstep(0.88, 1.0, sin(flashPhase) * sin(flashPhase * 0.23 + r3 * 6.2831));
     color += color * flash * uFlashIntensity;
 
-    // Dim: reuse r3 for speed, r1 for offset
-    float dimPhase = r1 * 6.2831 + uTime * (0.08 + r3 * 2.0);
-    float dim = smoothstep(0.7, 1.0, sin(dimPhase) * sin(dimPhase * 0.43 + r2 * 6.2831));
+    // Dim: slow breathing, not flicker
+    float dimPhase = r1 * 6.2831 + uTime * (0.03 + r3 * 0.4);
+    float dim = smoothstep(0.85, 1.0, sin(dimPhase) * sin(dimPhase * 0.31 + r2 * 6.2831));
     alpha *= mix(1.0, 0.0, dim * min(uDimIntensity, 1.0));
 
     // Mouse reveal — particles only visible near the mouse
@@ -106,5 +106,5 @@ void main()
     float fadeThr = uGlobalFade * 2.0 - vRandom;
     alpha *= smoothstep(0.0, 0.3, fadeThr);
 
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(color * alpha, alpha);
 }

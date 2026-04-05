@@ -154,11 +154,16 @@ export const createOverlay = () => {
         pills.push(pill)
     })
 
-    // Position indicator on active pill after layout
+    // Position indicator on active pill after layout + scroll into view
     requestAnimationFrame(() => {
         const activePill = bar.querySelector('.preset-pill.active')
         if (activePill) {
             positionIndicator(indicator, activePill, bar, false)
+            const barRect = bar.getBoundingClientRect()
+            const pillRect = activePill.getBoundingClientRect()
+            const scrollTo = activePill.offsetLeft - (barRect.width / 2) + (pillRect.width / 2)
+            bar.scrollLeft = Math.max(0, scrollTo)
+            updateFadeEdges()
         }
     })
 

@@ -278,6 +278,9 @@ await buildScene()
 // --- Overlay UI ---
 createOverlay()
 
+// In debug mode, overlay skips — fade in directly
+if (isDebug) window._animateFade(1.0)
+
 // --- UI controls (debug mode only) ---
 let fpsGraph = null
 if (isDebug) {

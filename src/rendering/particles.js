@@ -53,6 +53,11 @@ export const initParticles = (scene, compute, particleCount, plyColorData) => {
         fragmentShader: particlesFragmentShader,
         transparent: true,
         depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+        blendSrcAlpha: THREE.OneFactor,
+        blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
         uniforms: {
             uSize: new THREE.Uniform(params.particleSize),
             uResolution: new THREE.Uniform(new THREE.Vector2(viewport.width * viewport.pixelRatio, viewport.height * viewport.pixelRatio)),

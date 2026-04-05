@@ -44,7 +44,7 @@ export const builtinPresets = {
         particleSize: 0.04, particleShape: 0, shapeSoftness: 0.23,
         particleColor: '#4466aa', colorShift: '#ffcc44', backgroundColor: '#000000',
         opacityVariance: 0.98, colorVariance: 0, sizeVariance: 1.85,
-        flashIntensity: 2.9, dimIntensity: 4.24, saturation: 3,
+        flashIntensity: 1.2, dimIntensity: 0.8, saturation: 3,
         flowInfluence: 0.38, flowStrength: 8.152, flowFrequency: 2.174,
         mouseRadius: 8, mouseAspect: 2, suckStrength: 15, windStrength: 5, mouseTrail: 0,
         particleCount: 511000, respawnRate: 0.59,
@@ -54,7 +54,7 @@ export const builtinPresets = {
         bloomEnabled: true, bloomStrength: 0.76, bloomRadius: 0.71, bloomThreshold: 0.65,
         trailEnabled: true, trailAmount: 63, trailResolutionScale: 0.75, trailBlurAmount: 0.24, trailBrightPersist: 0.26, trailBlendMode: 0,
         dofEnabled: false, dofFocus: 26.2, dofAperture: 0.012, dofMaxBlur: 2.99,
-        toneMapping: 4, exposure: 1,
+        toneMapping: 4, exposure: 0.8,
         revealEnabled: false, revealRadius: 4, revealSoftness: 0.6,
     },
     'Abyss': {
