@@ -24,6 +24,7 @@ export const defaultParams = {
     mouseRadius: 10,
     mouseAspect: 3.0,
     suckStrength: 30.0,
+    alwaysSuck: false,
     windStrength: 5.0,
     mouseTrail: 0,
     // Particelle

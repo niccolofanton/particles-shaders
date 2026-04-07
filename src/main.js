@@ -387,7 +387,7 @@ const frame = () => {
     previousTime = elapsedTime
 
     controls.update(deltaTime)
-    updateInput(camera, deltaTime)
+    updateInput(camera, deltaTime, params)
 
     // Smooth rotate icon spin
     const targetSpeed = params.autoRotate ? rotateIconTargetSpeed : 0

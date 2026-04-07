@@ -227,6 +227,7 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
             compute.particlesVariable.material.uniforms.uMouseAspect.value = e.value
             compute.velocityVariable.material.uniforms.uMouseAspect.value = e.value
         })
+    mouseFolder.addBinding(params, 'alwaysSuck', { label: 'Risucchio sempre attivo' })
     mouseFolder.addBinding(params, 'suckStrength', { label: 'Forza risucchio', min: 0, max: 100, step: 0.1 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uSuckStrength.value = e.value })
     mouseFolder.addBinding(params, 'windStrength', { label: 'Forza vento', min: 0, max: 50, step: 0.1 })

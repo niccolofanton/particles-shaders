@@ -91,7 +91,7 @@ export const initInput = (canvas, camera, controls) => {
     })
 }
 
-export const updateInput = (camera, deltaTime) => {
+export const updateInput = (camera, deltaTime, params) => {
     raycaster.setFromCamera(mouse, camera)
     mousePlane.normal.copy(camera.getWorldDirection(tempWorldDir))
     if (raycaster.ray.intersectPlane(mousePlane, mouseIntersectPoint)) {
@@ -117,6 +117,6 @@ export const updateInput = (camera, deltaTime) => {
         mouseVelocity.set(0, 0, 0)
     }
 
-    const suckTarget = isMouseDown ? 1.0 : 0.0
-    suckAmount += (suckTarget - suckAmount) * deltaTime * (isMouseDown ? 6.0 : 3.0)
+    const suckTarget = (isMouseDown || params.alwaysSuck) ? 1.0 : 0.0
+    suckAmount += (suckTarget - suckAmount) * deltaTime * ((isMouseDown || params.alwaysSuck) ? 6.0 : 3.0)
 }

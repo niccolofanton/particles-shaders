@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "deploy": "vite build && wrangler pages deploy dist --project-name particles-shaders --commit-dirty=true"
   },
   "devDependencies": {
     "vite": "^6.2.2",
