@@ -3,6 +3,9 @@ import * as EssentialsPlugin from '@tweakpane/plugin-essentials'
 import { defaultParams, STORAGE_KEY, FOLDERS_KEY } from '../config/defaults.js'
 import { params, saveParams, loadFolderState, saveFolderState } from '../config/persistence.js'
 import { builtinPresets, userPresets, saveUserPresets } from '../config/presets.js'
+import { debugPresets } from '../config/debugPresets.js'
+
+const isDebug = new URLSearchParams(window.location.search).has('debug')
 import { colorFromHex } from '../rendering/particles.js'
 import { viewport } from '../core/viewport.js'
 
@@ -97,6 +100,24 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
                 if (needsReload) { location.reload(); return }
                 applyParams()
             })
+        }
+
+        if (isDebug && Object.keys(debugPresets).length > 0) {
+            presetFolder.addBlade({ view: 'separator' })
+            for (const [name, preset] of Object.entries(debugPresets)) {
+                presetFolder.addButton({ title: `🧪 ${name}` }).on('click', () => {
+                    const needsReload = (preset.particleCount && preset.particleCount !== params.particleCount)
+                        || (preset.shape && preset.shape !== params.shape)
+                        || (preset.shapeText && preset.shapeText !== params.shapeText)
+                        || (preset.shapeScale && preset.shapeScale !== params.shapeScale)
+                        || (preset.morphTarget && preset.morphTarget !== params.morphTarget)
+                        || (preset.plyFile && preset.plyFile !== params.plyFile)
+                    Object.assign(params, defaultParams, preset)
+                    saveParams()
+                    if (needsReload) { location.reload(); return }
+                    applyParams()
+                })
+            }
         }
 
         presetFolder.addBlade({ view: 'separator' })
