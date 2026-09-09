@@ -398,10 +398,5 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
     // included): localStorage persistence, draggable/resizable panel, presets.
     createDriftpane(pane, { storageNamespace: 'particles-shaders', width: 300, presetFolderTitle: 'Driftpane' })
 
-    // importState() does not re-fire the binding `change` handlers, so the
-    // restored values would never reach the shader uniforms. Push them manually
-    // (applyParams() also calls pane.refresh()).
-    applyParams()
-
     return { pane, fpsGraph }
 }

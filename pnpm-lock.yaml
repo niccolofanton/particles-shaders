@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@niccolofanton/driftpane':
-        specifier: ^1.1.0
-        version: 1.1.0(tweakpane@4.0.5)
+        specifier: ^1.2.0
+        version: 1.2.0(tweakpane@4.0.5)
       '@tweakpane/plugin-essentials':
         specifier: ^0.2.1
         version: 0.2.1(tweakpane@4.0.5)
@@ -192,8 +192,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@niccolofanton/driftpane@1.1.0':
-    resolution: {integrity: sha512-KDM50yEh1uU2nnedmpRMm2yLjdbHy14OJgRnTRboZvnPvcfbTu+9+Hga0nFNOnuzO3n+qxQWeH4aoEOXeyNuEA==}
+  '@niccolofanton/driftpane@1.2.0':
+    resolution: {integrity: sha512-xl+hCvCXkL5xDHtZVg3H9OQCDTCfDnFL6LIxBdiam26r5LSxokOQ3sJyBKiJM/b6S6yIkaD2Rl+CtqHVeMUmfw==}
     engines: {node: '>=18'}
     peerDependencies:
       tweakpane: ^4.0.0
@@ -555,7 +555,7 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@niccolofanton/driftpane@1.1.0(tweakpane@4.0.5)':
+  '@niccolofanton/driftpane@1.2.0(tweakpane@4.0.5)':
     dependencies:
       tweakpane: 4.0.5
 
