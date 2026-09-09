@@ -1,5 +1,7 @@
 # GPGPU flow-field particles
 
+![GPGPU flow-field particles](docs/preview.gif)
+
 A GPU particle system that morphs between shapes — a Caravaggio, a Van Gogh, a DNA helix, text —
 driven by a 4D simplex flow field, with a bloom and depth-of-field pass and a persistence trail.
 
