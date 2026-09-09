@@ -2,3 +2,21 @@ node_modules
 dist
 .DS_Store
 .wrangler
+
+# --- added 2026-09-09 during the GitHub backup pass ---
+node_modules/
+dist/
+dist-ssr/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.vercel/
+.cache/
+.parcel-cache/
+*.log
+.DS_Store
+.env
+.env.local
+.env.*.local

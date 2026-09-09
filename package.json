@@ -1,13 +1,14 @@
 {
   "name": "gpgpu-flowfield-particles",
-  "description": "GPGPU particle system with flow fields, morphing, and post-processing effects",
+  "description": "GPGPU particle system driven by a 4D simplex flow field, morphing between shapes (Caravaggio, Van Gogh, DNA…), with bloom and DOF.",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "deploy": "vite build && wrangler pages deploy dist --project-name particles-shaders --commit-dirty=true"
+    "deploy": "vite build && wrangler pages deploy dist --project-name particles-shaders --commit-dirty=true",
+    "serve": "vite --host localhost"
   },
   "devDependencies": {
     "vite": "^6.2.2",
@@ -19,5 +20,12 @@
     "gsap": "^3.14.2",
     "three": "^0.174.0",
     "tweakpane": "^4.0.5"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24.0.0",
+      "onFail": "download"
+    }
   }
 }
