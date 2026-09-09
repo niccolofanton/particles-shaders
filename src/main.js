@@ -13,6 +13,7 @@ import { initParticles, colorFromHex } from './rendering/particles.js'
 import { initTrail } from './rendering/trail.js'
 import { initControls } from './ui/controls.js'
 import { createOverlay, isDebug } from './ui/overlay.js'
+import '@niccolofanton/driftpane/theme.css'
 
 // --- Scene setup ---
 const canvas = document.querySelector('canvas.viewport')

@@ -1,5 +1,6 @@
 import { Pane } from 'tweakpane'
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials'
+import { createDriftpane } from '@niccolofanton/driftpane'
 import { defaultParams, STORAGE_KEY, FOLDERS_KEY } from '../config/defaults.js'
 import { params, saveParams, loadFolderState, saveFolderState } from '../config/persistence.js'
 import { builtinPresets, userPresets, saveUserPresets } from '../config/presets.js'
@@ -392,6 +393,15 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
     }
 
     const fpsGraph = pane.addBlade({ view: 'fpsgraph', label: 'FPS', rows: 2 })
+
+    // Driftpane wraps the fully-built pane (bindings, folders and plugin blades
+    // included): localStorage persistence, draggable/resizable panel, presets.
+    createDriftpane(pane, { storageNamespace: 'particles-shaders', width: 300, presetFolderTitle: 'Driftpane' })
+
+    // importState() does not re-fire the binding `change` handlers, so the
+    // restored values would never reach the shader uniforms. Push them manually
+    // (applyParams() also calls pane.refresh()).
+    applyParams()
 
     return { pane, fpsGraph }
 }

@@ -27,6 +27,9 @@ export const defaultParams = {
     alwaysSuck: false,
     windStrength: 5.0,
     mouseTrail: 0,
+    revealEnabled: false,
+    revealRadius: 4,
+    revealSoftness: 0.6,
     // Particelle
     particleCount: 20000,
     respawnRate: 0.3,
