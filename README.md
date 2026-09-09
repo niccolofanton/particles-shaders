@@ -3,7 +3,7 @@
 A GPU particle system that morphs between shapes — a Caravaggio, a Van Gogh, a DNA helix, text —
 driven by a 4D simplex flow field, with a bloom and depth-of-field pass and a persistence trail.
 
-**Live: [particles-shaders.pages.dev](https://particles-shaders.pages.dev)**
+**Live: [flowfield.niccolofanton.dev](https://flowfield.niccolofanton.dev)**
 
 ```bash
 pnpm install
