@@ -7,6 +7,11 @@ driven by a 4D simplex flow field, with a bloom and depth-of-field pass and a pe
 
 **Live: [flowfield.niccolofanton.dev](https://flowfield.niccolofanton.dev)**
 
+The GPGPU core (ping-pong position/velocity textures driven by a 4D simplex flow field) is built
+on the approach taught in Bruno Simon's [Three.js Journey](https://threejs-journey.com) lesson
+*GPGPU Flow Field Particles Shader*; the presets, morphing, trail and post-processing passes are
+additions.
+
 ```bash
 pnpm install
 pnpm run serve     # vite
@@ -51,3 +56,15 @@ In `static/`: `caravaggio.jpg`, `vangogh.ply` (16 MB), `model.glb` and the Draco
 referenced by any code. The identical file (same md5) is also in
 [`ascii-noise-shader`](https://github.com/niccolofanton/ascii-noise-shader). It is the largest
 file in both repositories and worth deleting from both.
+
+## Credits
+
+- **GPGPU flow-field technique** — after the *GPGPU Flow Field Particles Shader* lesson of
+  [Three.js Journey](https://threejs-journey.com) by [Bruno Simon](https://bruno-simon.com).
+  Uniform and file naming follows that lesson.
+- **4D simplex noise** (`src/shaders/includes/simplexNoise4d.glsl`) — Ian McEwan, Ashima Arts,
+  and Stefan Gustavson, from [ashima/webgl-noise](https://github.com/ashima/webgl-noise), MIT licence.
+  Rank sorting contributed by Bill Licea-Kane, AMD.
+- **Draco decoder/encoder** (`static/draco/`) — [google/draco](https://github.com/google/draco),
+  Apache Licence 2.0.
+- **three.js** and the `helvetiker_bold` typeface loaded from `threejs.org/examples`, MIT licence.
