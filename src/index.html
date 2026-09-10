@@ -3,24 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Particles — niccolofanton.dev</title>
-    <meta name="description" content="Interactive GPU particle system with flow fields, trails, and artistic presets. An experiment by Niccolò Fanton.">
+
+    <title>Flow Field Particles — GPGPU three.js morphing sketch</title>
+    <meta name="description" content="A GPGPU particle system morphing between Caravaggio, Van Gogh and DNA shapes on a 4D simplex flow field, with bloom, depth of field and trails.">
     <meta name="author" content="Niccolò Fanton">
-    <meta property="og:title" content="Particles — niccolofanton.dev">
-    <meta property="og:description" content="Interactive GPU particle system with flow fields, trails, and artistic presets.">
+    <link rel="canonical" href="https://flowfield.niccolofanton.dev/">
+
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://niccolofanton.dev/particles">
+    <meta property="og:site_name" content="Niccolò Fanton">
+    <meta property="og:title" content="Flow Field Particles — GPGPU three.js morphing sketch">
+    <meta property="og:description" content="A GPGPU particle system morphing between Caravaggio, Van Gogh and DNA shapes on a 4D simplex flow field, with bloom, depth of field and trails.">
+    <meta property="og:url" content="https://flowfield.niccolofanton.dev/">
+    <meta property="og:image" content="https://flowfield.niccolofanton.dev/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A cloud of coloured GPU particles arranged into a Caravaggio painting on a black background">
+
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Particles — niccolofanton.dev">
-    <meta name="twitter:description" content="Interactive GPU particle system with flow fields, trails, and artistic presets.">
+    <meta name="twitter:title" content="Flow Field Particles — GPGPU three.js morphing sketch">
+    <meta name="twitter:description" content="A GPGPU particle system morphing between Caravaggio, Van Gogh and DNA shapes on a 4D simplex flow field, with bloom, depth of field and trails.">
+    <meta name="twitter:image" content="https://flowfield.niccolofanton.dev/og.png">
+
     <meta name="theme-color" content="#000000">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Flow Field Particles",
+        "description": "A GPGPU particle system in three.js: ping-pong position and velocity textures advected by a 4D simplex flow field, morphing between a Caravaggio, a Van Gogh point cloud and a DNA helix, with bloom, depth of field and a persistence trail pass.",
+        "url": "https://flowfield.niccolofanton.dev/",
+        "image": "https://flowfield.niccolofanton.dev/og.png",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any modern web browser with WebGL 2",
+        "browserRequirements": "Requires WebGL 2",
+        "isAccessibleForFree": true,
+        "codeRepository": "https://github.com/niccolofanton/particles-shaders",
+        "keywords": "three.js, WebGL, GPGPU, particles, flow field, simplex noise, bloom, depth of field",
+        "author": {
+            "@type": "Person",
+            "name": "Niccolò Fanton",
+            "url": "https://niccolofanton.dev",
+            "sameAs": ["https://github.com/niccolofanton"]
+        }
+    }
+    </script>
 </head>
 <body>
     <canvas class="viewport"></canvas>
+
+    <main class="seo-copy">
+        <h1>Flow Field Particles — a GPGPU particle sketch in three.js</h1>
+        <p>
+            Hundreds of thousands of particles are simulated entirely on the GPU: three.js's
+            GPUComputationRenderer keeps a position texture and a velocity texture and ping-pongs
+            them every frame, with the alpha channel of the position texture storing a per-particle
+            random seed. Velocities are advected by 4D simplex noise, the fourth dimension being
+            time, so the flow field evolves rather than scrolling. The eight presets — Dust,
+            Caravaggio, Van Gogh, Abyss, Pulse, Helix, Nova and Morph — swap the target point cloud,
+            sampled from a mesh surface, from a scanned PLY or from the luminance of a photograph,
+            and the cloud is interpolated toward it in the compute shader. A bloom pass, a
+            depth-of-field pass and a ping-pong persistence trail give the streaking, and the pointer
+            pulls the cloud around through a smoothed world-space velocity.
+        </p>
+        <p>
+            Source code:
+            <a href="https://github.com/niccolofanton/particles-shaders">particles-shaders on GitHub</a>.
+            More work: <a href="https://demos.niccolofanton.dev">all WebGL demos by Niccolò Fanton</a>
+            and <a href="https://niccolofanton.dev">Niccolò Fanton's portfolio</a>.
+        </p>
+    </main>
+
     <script type="module" src="./main.js"></script>
 </body>
 </html>
