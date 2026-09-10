@@ -3,7 +3,7 @@ export const FOLDERS_KEY = 'particles-shaders-folders'
 export const PRESETS_KEY = 'particles-shaders-presets'
 
 export const defaultParams = {
-    // Aspetto
+    // Appearance
     particleSize: 0.033,
     particleShape: 0,
     shapeSoftness: 0.7,
@@ -16,7 +16,7 @@ export const defaultParams = {
     flashIntensity: 5.9,
     dimIntensity: 1.43,
     saturation: 1.0,
-    // Campo di flusso
+    // Flow field
     flowInfluence: 0.5,
     flowStrength: 2,
     flowFrequency: 0.5,
@@ -30,10 +30,10 @@ export const defaultParams = {
     revealEnabled: false,
     revealRadius: 4,
     revealSoftness: 0.6,
-    // Particelle
+    // Particles
     particleCount: 20000,
     respawnRate: 0.3,
-    // Fisica
+    // Physics
     damping: 2.2,
     turbulenceStrength: 3.5,
     turbulenceFrequency: 1.8,
@@ -55,7 +55,7 @@ export const defaultParams = {
     trailBlurAmount: 0.5,
     trailBrightPersist: 0.6,
     trailBlendMode: 0,
-    // Profondità di campo
+    // Depth of field
     dofEnabled: true,
     dofFocus: 18.0,
     dofAperture: 0.15,

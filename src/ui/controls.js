@@ -11,7 +11,7 @@ import { colorFromHex } from '../rendering/particles.js'
 import { viewport } from '../core/viewport.js'
 
 export const initControls = ({ particleSystem, compute, controls, renderer, bloomPass, trailFeedbackMaterial, trailOutputMaterial, trailRenderTargetA, trailRenderTargetB }) => {
-    const pane = new Pane({ title: 'Controlli' })
+    const pane = new Pane({ title: 'Controls' })
     pane.registerPlugin(EssentialsPlugin)
 
     const savedFolders = loadFolderState()
@@ -138,7 +138,7 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
             })
             btn.element.addEventListener('contextmenu', (e) => {
                 e.preventDefault()
-                if (!confirm(`Eliminare il preset "${name}"?`)) return
+                if (!confirm(`Delete preset "${name}"?`)) return
                 delete userPresets[name]
                 saveUserPresets()
                 rebuildPresetButtons()
@@ -146,15 +146,15 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
         }
 
         presetFolder.addBlade({ view: 'separator' })
-        presetFolder.addButton({ title: '+ Salva preset corrente' }).on('click', () => {
-            const name = prompt('Nome del preset:')
+        presetFolder.addButton({ title: '+ Save current preset' }).on('click', () => {
+            const name = prompt('Preset name:')
             if (!name || !name.trim()) return
             const trimmed = name.trim()
             if (builtinPresets[trimmed]) {
-                alert('Non puoi sovrascrivere un preset predefinito.')
+                alert('You cannot overwrite a built-in preset.')
                 return
             }
-            if (userPresets[trimmed] && !confirm(`Il preset "${trimmed}" esiste già. Sovrascrivere?`)) return
+            if (userPresets[trimmed] && !confirm(`Preset "${trimmed}" already exists. Overwrite?`)) return
             userPresets[trimmed] = { ...params }
             saveUserPresets()
             rebuildPresetButtons()
@@ -163,162 +163,162 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
 
     rebuildPresetButtons()
 
-    // --- Particelle ---
-    const particlesFolder = pane.addFolder({ title: 'Particelle', expanded: folderExpanded('particlesFolder') })
+    // --- Particles ---
+    const particlesFolder = pane.addFolder({ title: 'Particles', expanded: folderExpanded('particlesFolder') })
     particlesFolder.addBinding(params, 'shape', {
-        label: 'Forma', options: {
-            'Testo': 'text', 'Sfera': 'sphere', 'Torus Knot': 'torusknot',
-            'Toro': 'torus', 'Cuore': 'heart', 'Spirale DNA': 'spiral',
-            'Icosaedro': 'icosahedron', 'Ottaedro': 'octahedron',
+        label: 'Shape', options: {
+            'Text': 'text', 'Sphere': 'sphere', 'Torus Knot': 'torusknot',
+            'Torus': 'torus', 'Heart': 'heart', 'DNA Helix': 'spiral',
+            'Icosahedron': 'icosahedron', 'Octahedron': 'octahedron',
             'PLY (3D Splat)': 'ply',
         }
     }).on('change', () => { saveParams(); location.reload() })
-    particlesFolder.addBinding(params, 'shapeText', { label: 'Testo' })
+    particlesFolder.addBinding(params, 'shapeText', { label: 'Text' })
         .on('change', () => { if (params.shape === 'text') { saveParams(); location.reload() } })
-    particlesFolder.addBinding(params, 'shapeScale', { label: 'Scala forma', min: 0.3, max: 3, step: 0.1 })
+    particlesFolder.addBinding(params, 'shapeScale', { label: 'Shape scale', min: 0.3, max: 3, step: 0.1 })
         .on('change', () => { saveParams(); location.reload() })
-    particlesFolder.addBinding(params, 'particleCount', { label: 'Numero particelle', min: 1000, max: 1000000, step: 1000 })
+    particlesFolder.addBinding(params, 'particleCount', { label: 'Particle count', min: 1000, max: 1000000, step: 1000 })
         .on('change', (e) => {
             params.particleCount = e.value
             saveParams()
             location.reload()
         })
-    particlesFolder.addBinding(params, 'respawnRate', { label: 'Velocità respawn', min: 0.01, max: 2, step: 0.01 })
+    particlesFolder.addBinding(params, 'respawnRate', { label: 'Respawn speed', min: 0.01, max: 2, step: 0.01 })
         .on('change', (e) => { compute.particlesVariable.material.uniforms.uDecayRate.value = e.value })
 
     // --- Morph ---
     const morphFolder = pane.addFolder({ title: 'Morph', expanded: folderExpanded('morphFolder') })
-    morphFolder.addBinding(params, 'morphEnabled', { label: 'Attivo' })
+    morphFolder.addBinding(params, 'morphEnabled', { label: 'Enabled' })
     morphFolder.addBinding(params, 'morphTarget', {
         label: 'Target', options: {
-            'Sfera': 'sphere', 'Torus Knot': 'torusknot', 'Toro': 'torus',
-            'Cuore': 'heart', 'Spirale DNA': 'spiral', 'Icosaedro': 'icosahedron',
-            'Ottaedro': 'octahedron', 'Testo': 'text',
+            'Sphere': 'sphere', 'Torus Knot': 'torusknot', 'Torus': 'torus',
+            'Heart': 'heart', 'DNA Helix': 'spiral', 'Icosahedron': 'icosahedron',
+            'Octahedron': 'octahedron', 'Text': 'text',
         }
     }).on('change', () => { saveParams(); location.reload() })
-    morphFolder.addBinding(params, 'morphSpeed', { label: 'Velocità', min: 0.05, max: 3, step: 0.05 })
-    morphFolder.addBinding(params, 'morphStrength', { label: 'Forza attrazione', min: 0.5, max: 50, step: 0.5 })
+    morphFolder.addBinding(params, 'morphSpeed', { label: 'Speed', min: 0.05, max: 3, step: 0.05 })
+    morphFolder.addBinding(params, 'morphStrength', { label: 'Attraction strength', min: 0.5, max: 50, step: 0.5 })
 
-    // --- Aspetto ---
-    const aspectFolder = pane.addFolder({ title: 'Aspetto', expanded: folderExpanded('aspectFolder') })
+    // --- Appearance ---
+    const aspectFolder = pane.addFolder({ title: 'Appearance', expanded: folderExpanded('aspectFolder') })
     aspectFolder.addBinding(params, 'particleShape', {
-        label: 'Forma',
-        options: { 'Cerchio': 0, 'Quadrato': 1, 'Diamante': 2, 'Stella': 3, 'Anello': 4 }
+        label: 'Shape',
+        options: { 'Circle': 0, 'Square': 1, 'Diamond': 2, 'Star': 3, 'Ring': 4 }
     }).on('change', (e) => { particleSystem.material.uniforms.uParticleShape.value = e.value })
-    aspectFolder.addBinding(params, 'shapeSoftness', { label: 'Morbidezza bordo', min: 0, max: 1, step: 0.01 })
+    aspectFolder.addBinding(params, 'shapeSoftness', { label: 'Edge softness', min: 0, max: 1, step: 0.01 })
         .on('change', (e) => { particleSystem.material.uniforms.uShapeSoftness.value = e.value })
-    aspectFolder.addBinding(params, 'particleSize', { label: 'Dimensione', min: 0, max: 2, step: 0.001 })
+    aspectFolder.addBinding(params, 'particleSize', { label: 'Size', min: 0, max: 2, step: 0.001 })
         .on('change', (e) => { particleSystem.material.uniforms.uSize.value = e.value })
-    aspectFolder.addBinding(params, 'particleColor', { label: 'Colore particelle', view: 'color' })
+    aspectFolder.addBinding(params, 'particleColor', { label: 'Particle color', view: 'color' })
         .on('change', (e) => { particleSystem.material.uniforms.uColor.value = colorFromHex(e.value) })
-    aspectFolder.addBinding(params, 'colorShift', { label: 'Colore secondario', view: 'color' })
+    aspectFolder.addBinding(params, 'colorShift', { label: 'Secondary color', view: 'color' })
         .on('change', (e) => { particleSystem.material.uniforms.uColorShift.value = colorFromHex(e.value) })
-    aspectFolder.addBinding(params, 'colorVariance', { label: 'Varianza colore', min: 0, max: 5, step: 0.01 })
+    aspectFolder.addBinding(params, 'colorVariance', { label: 'Color variance', min: 0, max: 5, step: 0.01 })
         .on('change', (e) => { particleSystem.material.uniforms.uColorVariance.value = e.value })
-    aspectFolder.addBinding(params, 'opacityVariance', { label: 'Varianza opacità', min: 0, max: 5, step: 0.01 })
+    aspectFolder.addBinding(params, 'opacityVariance', { label: 'Opacity variance', min: 0, max: 5, step: 0.01 })
         .on('change', (e) => { particleSystem.material.uniforms.uOpacityVariance.value = e.value })
-    aspectFolder.addBinding(params, 'sizeVariance', { label: 'Varianza dimensione', min: 0, max: 5, step: 0.01 })
+    aspectFolder.addBinding(params, 'sizeVariance', { label: 'Size variance', min: 0, max: 5, step: 0.01 })
         .on('change', (e) => { particleSystem.material.uniforms.uSizeVariance.value = e.value })
-    aspectFolder.addBinding(params, 'saturation', { label: 'Saturazione', min: 0, max: 3, step: 0.01 })
+    aspectFolder.addBinding(params, 'saturation', { label: 'Saturation', min: 0, max: 3, step: 0.01 })
         .on('change', (e) => { particleSystem.material.uniforms.uSaturation.value = e.value })
-    aspectFolder.addBinding(params, 'flashIntensity', { label: 'Flash luce', min: 0, max: 30, step: 0.1 })
+    aspectFolder.addBinding(params, 'flashIntensity', { label: 'Light flash', min: 0, max: 30, step: 0.1 })
         .on('change', (e) => { particleSystem.material.uniforms.uFlashIntensity.value = e.value })
-    aspectFolder.addBinding(params, 'dimIntensity', { label: 'Ombra casuale', min: 0, max: 10, step: 0.01 })
+    aspectFolder.addBinding(params, 'dimIntensity', { label: 'Random dimming', min: 0, max: 10, step: 0.01 })
         .on('change', (e) => { particleSystem.material.uniforms.uDimIntensity.value = e.value })
-    aspectFolder.addBinding(params, 'backgroundColor', { label: 'Colore sfondo', view: 'color' })
+    aspectFolder.addBinding(params, 'backgroundColor', { label: 'Background color', view: 'color' })
         .on('change', (e) => { renderer.setClearColor(e.value) })
 
-    // --- Campo di flusso ---
-    const flowFolder = pane.addFolder({ title: 'Campo di flusso', expanded: folderExpanded('flowFolder') })
-    flowFolder.addBinding(params, 'flowInfluence', { label: 'Influenza', min: 0, max: 1, step: 0.001 })
+    // --- Flow field ---
+    const flowFolder = pane.addFolder({ title: 'Flow field', expanded: folderExpanded('flowFolder') })
+    flowFolder.addBinding(params, 'flowInfluence', { label: 'Influence', min: 0, max: 1, step: 0.001 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uFlowFieldInfluence.value = e.value })
-    flowFolder.addBinding(params, 'flowStrength', { label: 'Intensità', min: 0, max: 30, step: 0.001 })
+    flowFolder.addBinding(params, 'flowStrength', { label: 'Strength', min: 0, max: 30, step: 0.001 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uFlowFieldStrength.value = e.value })
-    flowFolder.addBinding(params, 'flowFrequency', { label: 'Frequenza', min: 0, max: 5, step: 0.001 })
+    flowFolder.addBinding(params, 'flowFrequency', { label: 'Frequency', min: 0, max: 5, step: 0.001 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uFlowFieldFrequency.value = e.value })
 
     // --- Mouse ---
-    const mouseFolder = pane.addFolder({ title: 'Interazione mouse', expanded: folderExpanded('mouseFolder') })
-    mouseFolder.addBinding(params, 'mouseRadius', { label: 'Raggio', min: 0, max: 50, step: 0.1 })
+    const mouseFolder = pane.addFolder({ title: 'Mouse interaction', expanded: folderExpanded('mouseFolder') })
+    mouseFolder.addBinding(params, 'mouseRadius', { label: 'Radius', min: 0, max: 50, step: 0.1 })
         .on('change', (e) => {
             compute.particlesVariable.material.uniforms.uMouseRadius.value = e.value
             compute.velocityVariable.material.uniforms.uMouseRadius.value = e.value
         })
-    mouseFolder.addBinding(params, 'mouseAspect', { label: 'Larghezza barra', min: 0.1, max: 20, step: 0.1 })
+    mouseFolder.addBinding(params, 'mouseAspect', { label: 'Bar width', min: 0.1, max: 20, step: 0.1 })
         .on('change', (e) => {
             compute.particlesVariable.material.uniforms.uMouseAspect.value = e.value
             compute.velocityVariable.material.uniforms.uMouseAspect.value = e.value
         })
-    mouseFolder.addBinding(params, 'alwaysSuck', { label: 'Risucchio sempre attivo' })
-    mouseFolder.addBinding(params, 'suckStrength', { label: 'Forza risucchio', min: 0, max: 100, step: 0.1 })
+    mouseFolder.addBinding(params, 'alwaysSuck', { label: 'Always suck' })
+    mouseFolder.addBinding(params, 'suckStrength', { label: 'Suck strength', min: 0, max: 100, step: 0.1 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uSuckStrength.value = e.value })
-    mouseFolder.addBinding(params, 'windStrength', { label: 'Forza vento', min: 0, max: 50, step: 0.1 })
+    mouseFolder.addBinding(params, 'windStrength', { label: 'Wind strength', min: 0, max: 50, step: 0.1 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uWindStrength.value = e.value })
-    mouseFolder.addBinding(params, 'mouseTrail', { label: 'Scia', min: 0, max: 1, step: 0.01 })
+    mouseFolder.addBinding(params, 'mouseTrail', { label: 'Trail', min: 0, max: 1, step: 0.01 })
         .on('change', (e) => { compute.particlesVariable.material.uniforms.uMouseTrail.value = e.value })
-    mouseFolder.addBinding(params, 'revealEnabled', { label: 'Rivela con mouse' })
+    mouseFolder.addBinding(params, 'revealEnabled', { label: 'Reveal with mouse' })
         .on('change', (e) => {
             const r = e.value ? params.revealRadius : 0.0
             particleSystem.material.uniforms.uRevealRadius.value = r
             if (window._splatMaterial) window._splatMaterial.uniforms.uRevealRadius.value = r
             if (window._splatCloud) window._splatCloud.visible = e.value
         })
-    mouseFolder.addBinding(params, 'revealRadius', { label: 'Raggio rivelazione', min: 0.5, max: 20, step: 0.1 })
+    mouseFolder.addBinding(params, 'revealRadius', { label: 'Reveal radius', min: 0.5, max: 20, step: 0.1 })
         .on('change', (e) => {
             if (params.revealEnabled) {
                 particleSystem.material.uniforms.uRevealRadius.value = e.value
                 if (window._splatMaterial) window._splatMaterial.uniforms.uRevealRadius.value = e.value
             }
         })
-    mouseFolder.addBinding(params, 'revealSoftness', { label: 'Morbidezza rivelazione', min: 0, max: 1, step: 0.01 })
+    mouseFolder.addBinding(params, 'revealSoftness', { label: 'Reveal softness', min: 0, max: 1, step: 0.01 })
         .on('change', (e) => {
             particleSystem.material.uniforms.uRevealSoftness.value = e.value
             if (window._splatMaterial) window._splatMaterial.uniforms.uRevealSoftness.value = e.value
         })
 
-    // --- Fisica ---
-    const physicsFolder = pane.addFolder({ title: 'Fisica', expanded: folderExpanded('physicsFolder') })
-    physicsFolder.addBinding(params, 'damping', { label: 'Attrito (meno = più inerzia)', min: 0, max: 30, step: 0.1 })
+    // --- Physics ---
+    const physicsFolder = pane.addFolder({ title: 'Physics', expanded: folderExpanded('physicsFolder') })
+    physicsFolder.addBinding(params, 'damping', { label: 'Damping (less = more inertia)', min: 0, max: 30, step: 0.1 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uDamping.value = e.value })
-    physicsFolder.addBinding(params, 'turbulenceStrength', { label: 'Turbolenza', min: 0, max: 30, step: 0.1 })
+    physicsFolder.addBinding(params, 'turbulenceStrength', { label: 'Turbulence', min: 0, max: 30, step: 0.1 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uTurbulenceStrength.value = e.value })
-    physicsFolder.addBinding(params, 'turbulenceFrequency', { label: 'Frequenza turbolenza', min: 0, max: 20, step: 0.1 })
+    physicsFolder.addBinding(params, 'turbulenceFrequency', { label: 'Turbulence frequency', min: 0, max: 20, step: 0.1 })
         .on('change', (e) => { compute.velocityVariable.material.uniforms.uTurbulenceFrequency.value = e.value })
 
     // --- Camera ---
     const cameraFolder = pane.addFolder({ title: 'Camera', expanded: folderExpanded('cameraFolder') })
-    cameraFolder.addBinding(params, 'enableRotate', { label: 'Rotazione' })
+    cameraFolder.addBinding(params, 'enableRotate', { label: 'Rotate' })
         .on('change', (e) => { controls.enableRotate = e.value })
     cameraFolder.addBinding(params, 'enableZoom', { label: 'Zoom' })
         .on('change', (e) => { controls.enableZoom = e.value })
     cameraFolder.addBinding(params, 'enablePan', { label: 'Pan' })
         .on('change', (e) => { controls.enablePan = e.value })
-    cameraFolder.addBinding(params, 'autoRotate', { label: 'Rotazione automatica' })
+    cameraFolder.addBinding(params, 'autoRotate', { label: 'Auto-rotate' })
         .on('change', (e) => { controls.autoRotate = e.value })
-    cameraFolder.addBinding(params, 'autoRotateSpeed', { label: 'Velocità rotazione', min: 0, max: 10, step: 0.1 })
+    cameraFolder.addBinding(params, 'autoRotateSpeed', { label: 'Rotation speed', min: 0, max: 10, step: 0.1 })
         .on('change', (e) => { controls.autoRotateSpeed = e.value })
 
     // --- Bloom ---
     const bloomFolder = pane.addFolder({ title: 'Bloom', expanded: folderExpanded('bloomFolder') })
-    bloomFolder.addBinding(params, 'bloomEnabled', { label: 'Attivo' })
-    bloomFolder.addBinding(params, 'bloomStrength', { label: 'Intensità', min: 0, max: 10, step: 0.01 })
+    bloomFolder.addBinding(params, 'bloomEnabled', { label: 'Enabled' })
+    bloomFolder.addBinding(params, 'bloomStrength', { label: 'Strength', min: 0, max: 10, step: 0.01 })
         .on('change', (e) => { bloomPass.strength = e.value })
-    bloomFolder.addBinding(params, 'bloomRadius', { label: 'Raggio', min: 0, max: 5, step: 0.01 })
+    bloomFolder.addBinding(params, 'bloomRadius', { label: 'Radius', min: 0, max: 5, step: 0.01 })
         .on('change', (e) => { bloomPass.radius = e.value })
-    bloomFolder.addBinding(params, 'bloomThreshold', { label: 'Soglia', min: 0, max: 1, step: 0.01 })
+    bloomFolder.addBinding(params, 'bloomThreshold', { label: 'Threshold', min: 0, max: 1, step: 0.01 })
         .on('change', (e) => { bloomPass.threshold = e.value })
 
     // --- HDR ---
     const hdrFolder = pane.addFolder({ title: 'HDR / Tone Mapping', expanded: folderExpanded('hdrFolder') })
     hdrFolder.addBinding(params, 'toneMapping', {
         label: 'Tone Mapping',
-        options: { 'Nessuno': 0, 'Lineare': 1, 'Reinhard': 2, 'Cineon': 3, 'ACES Filmic': 4, 'AgX': 5, 'Neutral': 6 }
+        options: { 'None': 0, 'Linear': 1, 'Reinhard': 2, 'Cineon': 3, 'ACES Filmic': 4, 'AgX': 5, 'Neutral': 6 }
     }).on('change', (e) => { renderer.toneMapping = e.value })
-    hdrFolder.addBinding(params, 'exposure', { label: 'Esposizione', min: 0.1, max: 10, step: 0.01 })
+    hdrFolder.addBinding(params, 'exposure', { label: 'Exposure', min: 0.1, max: 10, step: 0.01 })
         .on('change', (e) => { renderer.toneMappingExposure = e.value })
 
-    // --- Profondità di campo ---
-    const dofFolder = pane.addFolder({ title: 'Profondità di campo', expanded: folderExpanded('dofFolder') })
+    // --- Depth of field ---
+    const dofFolder = pane.addFolder({ title: 'Depth of field', expanded: folderExpanded('dofFolder') })
     const updateDofUniforms = () => {
         const u = particleSystem.material.uniforms
         if (params.dofEnabled) {
@@ -331,23 +331,23 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
             u.uDofMaxBlur.value = 0.0
         }
     }
-    dofFolder.addBinding(params, 'dofEnabled', { label: 'Attivo' }).on('change', updateDofUniforms)
-    dofFolder.addBinding(params, 'dofFocus', { label: 'Fuoco', min: 0.1, max: 80, step: 0.1 }).on('change', updateDofUniforms)
-    dofFolder.addBinding(params, 'dofAperture', { label: 'Apertura', min: 0.001, max: 1, step: 0.001 }).on('change', updateDofUniforms)
-    dofFolder.addBinding(params, 'dofMaxBlur', { label: 'Blur max', min: 0, max: 5, step: 0.01 }).on('change', updateDofUniforms)
+    dofFolder.addBinding(params, 'dofEnabled', { label: 'Enabled' }).on('change', updateDofUniforms)
+    dofFolder.addBinding(params, 'dofFocus', { label: 'Focus', min: 0.1, max: 80, step: 0.1 }).on('change', updateDofUniforms)
+    dofFolder.addBinding(params, 'dofAperture', { label: 'Aperture', min: 0.001, max: 1, step: 0.001 }).on('change', updateDofUniforms)
+    dofFolder.addBinding(params, 'dofMaxBlur', { label: 'Max blur', min: 0, max: 5, step: 0.01 }).on('change', updateDofUniforms)
 
     // --- Trail ---
-    const trailFolder = pane.addFolder({ title: 'Trail (Persistenza)', expanded: folderExpanded('trailFolder') })
-    trailFolder.addBinding(params, 'trailEnabled', { label: 'Attivo' })
-    trailFolder.addBinding(params, 'trailBlendMode', { label: 'Blend mode', options: { 'Max (glow)': 0, 'Screen (additivo)': 1, 'Lineare (classico)': 2 } })
+    const trailFolder = pane.addFolder({ title: 'Trail (Persistence)', expanded: folderExpanded('trailFolder') })
+    trailFolder.addBinding(params, 'trailEnabled', { label: 'Enabled' })
+    trailFolder.addBinding(params, 'trailBlendMode', { label: 'Blend mode', options: { 'Max (glow)': 0, 'Screen (additive)': 1, 'Linear (classic)': 2 } })
         .on('change', (e) => { trailFeedbackMaterial.uniforms.blendMode.value = e.value; trailOutputMaterial.uniforms.blendMode.value = e.value })
-    trailFolder.addBinding(params, 'trailAmount', { label: 'Persistenza', min: 0, max: 99.9, step: 0.1 })
+    trailFolder.addBinding(params, 'trailAmount', { label: 'Persistence', min: 0, max: 99.9, step: 0.1 })
         .on('change', (e) => { trailFeedbackMaterial.uniforms.trailAmount.value = e.value / 100; trailOutputMaterial.uniforms.trailAmount.value = e.value / 100 })
-    trailFolder.addBinding(params, 'trailBrightPersist', { label: 'Persist. luminosità', min: 0, max: 1, step: 0.01 })
+    trailFolder.addBinding(params, 'trailBrightPersist', { label: 'Brightness persist.', min: 0, max: 1, step: 0.01 })
         .on('change', (e) => { trailFeedbackMaterial.uniforms.brightPersist.value = e.value; trailOutputMaterial.uniforms.brightPersist.value = e.value })
-    trailFolder.addBinding(params, 'trailBlurAmount', { label: 'Diffusione', min: 0, max: 1, step: 0.01 })
+    trailFolder.addBinding(params, 'trailBlurAmount', { label: 'Diffusion', min: 0, max: 1, step: 0.01 })
         .on('change', (e) => { trailFeedbackMaterial.uniforms.blurAmount.value = e.value })
-    trailFolder.addBinding(params, 'trailResolutionScale', { label: 'Scala risoluzione', min: 0.1, max: 1, step: 0.05 })
+    trailFolder.addBinding(params, 'trailResolutionScale', { label: 'Resolution scale', min: 0.1, max: 1, step: 0.05 })
         .on('change', (e) => {
             const tw = Math.floor(viewport.width * viewport.pixelRatio * e.value)
             const th = Math.floor(viewport.height * viewport.pixelRatio * e.value)
@@ -356,9 +356,9 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
             trailFeedbackMaterial.uniforms.texelSize.value.set(1.0 / tw, 1.0 / th)
         })
 
-    // --- Azioni ---
-    const actionsFolder = pane.addFolder({ title: 'Azioni', expanded: folderExpanded('actionsFolder') })
-    actionsFolder.addButton({ title: 'Esporta configurazione' }).on('click', () => {
+    // --- Actions ---
+    const actionsFolder = pane.addFolder({ title: 'Actions', expanded: folderExpanded('actionsFolder') })
+    actionsFolder.addButton({ title: 'Export config' }).on('click', () => {
         const json = JSON.stringify(params, null, 2)
         const blob = new Blob([json], { type: 'application/json' })
         const url = URL.createObjectURL(blob)
@@ -369,8 +369,8 @@ export const initControls = ({ particleSystem, compute, controls, renderer, bloo
         URL.revokeObjectURL(url)
     })
 
-    actionsFolder.addButton({ title: 'Ripristina default' }).on('click', () => {
-        if (!confirm('Ripristinare tutti i parametri ai valori predefiniti?')) return
+    actionsFolder.addButton({ title: 'Reset to defaults' }).on('click', () => {
+        if (!confirm('Reset all parameters to their default values?')) return
         Object.assign(params, defaultParams)
         localStorage.removeItem(STORAGE_KEY)
         localStorage.removeItem(FOLDERS_KEY)
